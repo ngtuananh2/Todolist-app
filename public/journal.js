@@ -351,26 +351,49 @@
         list.innerHTML = '<div class="journal-empty-state">Chưa có bữa ăn nào trong tháng này.</div>';
         return;
       }
-      list.innerHTML = [...meals].reverse().map(item => `
-        <article class="meal-item">
-          <div class="meal-item-top">
-            <div class="meal-time-label"><span aria-hidden="true">◷</span>${escapeHtml(item.mealTime)} · ${escapeHtml(formatDate(item.date, { day: 'numeric', month: 'short' }))}</div>
-            <div class="journal-item-actions">
-              <button type="button" class="journal-text-action" data-edit-meal="${escapeHtml(item.id)}">Sửa</button>
-              <button type="button" class="journal-text-action danger" data-delete-entry="${escapeHtml(item.id)}" aria-label="Xóa bữa ăn ${escapeHtml(item.title)}">Xóa</button>
+      const groupedMeals = [...meals]
+        .sort((a, b) => b.date.localeCompare(a.date) || b.mealTime.localeCompare(a.mealTime))
+        .reduce((groups, meal) => {
+          const dayMeals = groups.get(meal.date) || [];
+          dayMeals.push(meal);
+          groups.set(meal.date, dayMeals);
+          return groups;
+        }, new Map());
+
+      list.innerHTML = [...groupedMeals.entries()].map(([date, dayMeals]) => {
+        const dayCalories = dayMeals.reduce((total, meal) => total + Number(meal.calories || 0), 0);
+        const dayLabel = formatDate(date, { weekday: 'long', day: 'numeric', month: 'long' });
+        return `
+          <section class="meal-day-group" aria-label="Bữa ăn ${escapeHtml(dayLabel)}">
+            <header class="meal-day-heading">
+              <h3>${escapeHtml(dayLabel)}</h3>
+              <span>${dayMeals.length} bữa · ${formatCalories(dayCalories)} kcal</span>
+            </header>
+            <div class="meal-day-items">
+              ${dayMeals.map(item => `
+                <article class="meal-item">
+                  <div class="meal-item-top">
+                    <div class="meal-time-label"><span aria-hidden="true">◷</span>${escapeHtml(item.mealTime)}</div>
+                    <div class="journal-item-actions">
+                      <button type="button" class="journal-text-action" data-edit-meal="${escapeHtml(item.id)}">Sửa</button>
+                      <button type="button" class="journal-text-action danger" data-delete-entry="${escapeHtml(item.id)}" aria-label="Xóa bữa ăn ${escapeHtml(item.title)}">Xóa</button>
+                    </div>
+                  </div>
+                  <div class="meal-item-content">
+                    <span class="meal-item-mark" aria-hidden="true">◒</span>
+                    <div class="meal-item-copy">
+                      <h3>${escapeHtml(item.title)}</h3>
+                      ${item.content ? `<p>${escapeHtml(item.content)}</p>` : ''}
+                      ${item.calorieReason ? `<small class="meal-item-reason">AI: ${escapeHtml(item.calorieReason)}</small>` : ''}
+                    </div>
+                    <strong class="meal-item-calories">${escapeHtml(formatCalories(item.calories))}<small>kcal</small></strong>
+                  </div>
+                </article>
+              `).join('')}
             </div>
-          </div>
-          <div class="meal-item-content">
-            <span class="meal-item-mark" aria-hidden="true">◒</span>
-            <div class="meal-item-copy">
-              <h3>${escapeHtml(item.title)}</h3>
-              ${item.content ? `<p>${escapeHtml(item.content)}</p>` : ''}
-              ${item.calorieReason ? `<small class="meal-item-reason">AI: ${escapeHtml(item.calorieReason)}</small>` : ''}
-            </div>
-            <strong class="meal-item-calories">${escapeHtml(formatCalories(item.calories))}<small>kcal</small></strong>
-          </div>
-        </article>
-      `).join('');
+          </section>
+        `;
+      }).join('');
     }
 
   function renderMemories() {

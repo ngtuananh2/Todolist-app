@@ -666,6 +666,38 @@
   flex-direction: column;
 }
 
+.meal-day-group + .meal-day-group {
+  margin-top: 13px;
+  padding-top: 13px;
+  border-top: 1px solid var(--border);
+}
+
+.meal-day-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 5px;
+}
+
+.meal-day-heading h3 {
+  margin: 0;
+  color: var(--text);
+  font-size: .79rem;
+  font-weight: 650;
+  text-transform: capitalize;
+}
+
+.meal-day-heading > span {
+  color: var(--text-3);
+  font-size: .68rem;
+  white-space: nowrap;
+}
+
+.meal-day-items .meal-item:first-child {
+  border-top: 0;
+}
+
 .meal-item {
   padding: 13px 0;
   border-top: 1px solid var(--border-lt, var(--border));
