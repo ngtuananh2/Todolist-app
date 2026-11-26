@@ -396,6 +396,23 @@
       }).join('');
     }
 
+  function getJournalAIContext() {
+    const mealLines = entries.meals.map(meal =>
+      `- ${meal.date} ${meal.mealTime}: ${meal.title}, ${formatCalories(meal.calories)} kcal${meal.content ? `; khẩu phần: ${meal.content}` : ''}`
+    );
+    const weightLines = entries.weights.map(entry =>
+      `- ${entry.date}: ${formatWeight(entry.weight)} kg${entry.content ? `; ${entry.content}` : ''}`
+    );
+    return [
+      `Tháng đang xem: ${selectedMonth}`,
+      `Tổng calo các bữa đã ghi: ${formatCalories(entries.meals.reduce((total, meal) => total + Number(meal.calories || 0), 0))} kcal.`,
+      'Nhật ký bữa ăn:',
+      mealLines.length ? mealLines.join('\n') : '(Chưa ghi bữa ăn trong tháng này.)',
+      'Nhật ký cân nặng:',
+      weightLines.length ? weightLines.join('\n') : '(Chưa ghi cân nặng trong tháng này.)'
+    ].join('\n');
+  }
+
   function renderMemories() {
     const list = $('memory-list');
     $('memory-list-count').textContent = String(entries.memories.length);
@@ -847,6 +864,7 @@
   $('memory-date').value = dateForSelectedMonth();
   $('meal-date').value = dateForSelectedMonth();
   $('meal-time').value = getLocalTime();
+  window.getJournalAIContext = getJournalAIContext;
   bindEvents();
   loadEntries();
 })();

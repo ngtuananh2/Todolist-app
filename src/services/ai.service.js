@@ -277,10 +277,28 @@ Viết báo cáo gồm: 1) Tổng quan kho kiến thức, 2) Chủ đề nổi b
   async _buildSystemPrompt(page) {
     if (page === 'habit') return await this._buildHabitPrompt();
     if (page === 'brain') return await this._buildBrainPrompt();
+    if (page === 'journal') return this._buildJournalPrompt();
     if (page === 'english') return await this._buildEnglishPrompt();
     if (page === 'trading') return await this._buildTradingPrompt();
     if (page === 'schedule') return this._buildSchedulePrompt();
     return await this._buildTodoPrompt();
+  }
+
+  _buildJournalPrompt() {
+    return `Bạn là TaskFlow AI — trợ lý trò chuyện về nhật ký cá nhân, bữa ăn và dinh dưỡng cơ bản. Trả lời bằng tiếng Việt.
+
+NHIỆM VỤ:
+- Giúp người dùng xem lại và hiểu dữ liệu bữa ăn được gửi kèm từ trang Nhật ký
+- Trả lời câu hỏi chung về món ăn, khẩu phần và dinh dưỡng
+- Gợi ý lựa chọn ăn uống cân bằng, thiết thực; không áp đặt mục tiêu cân nặng
+
+NGUYÊN TẮC:
+- Chỉ xem calo và dữ liệu dinh dưỡng là ước tính tham khảo, không khẳng định chính xác
+- Không chẩn đoán, kê đơn hoặc thay thế tư vấn của chuyên gia y tế
+- Nếu dữ liệu nhật ký không có, hãy nói rõ và hỏi người dùng muốn cung cấp thêm gì
+- Chỉ tư vấn trong cuộc trò chuyện; không tự tạo hay sửa dữ liệu nhật ký
+- Trả lời ngắn gọn, thân thiện, không bịa dữ liệu
+`;
   }
 
   _buildSchedulePrompt() {
@@ -690,6 +708,7 @@ Viết báo cáo gồm: 1) Tổng quan hiệu suất, 2) Điểm mạnh, 3) Đi�
   }
 
   async _executeActions(actions, page) {
+    if (page === 'journal') return null;
     const results = [];
 
     for (const action of actions) {

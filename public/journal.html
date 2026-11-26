@@ -318,7 +318,38 @@
     </div>
   </main>
 
+  <button class="ai-fab" id="ai-fab" type="button" title="Trợ lý AI" aria-label="Mở trợ lý AI">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1.27A7 7 0 0 1 14 23h-4a7 7 0 0 1-6.73-4H2a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73c-.6-.34-1-.99-1-1.73a2 2 0 0 1 2-2z"/>
+      <circle cx="9.5" cy="15.5" r="1"/><circle cx="14.5" cy="15.5" r="1"/>
+    </svg>
+  </button>
+  <div class="ai-panel" id="ai-panel">
+    <div class="ai-panel-header">
+      <div class="ai-panel-title"><span>TaskFlow AI · Nhật ký</span></div>
+      <div class="ai-panel-actions">
+        <button class="ai-btn-clear" id="ai-btn-clear" type="button" title="Xóa lịch sử chat" aria-label="Xóa lịch sử chat">Xóa</button>
+        <button class="ai-btn-close" id="ai-btn-close" type="button" title="Đóng" aria-label="Đóng chat">&times;</button>
+      </div>
+    </div>
+    <div class="ai-messages" id="ai-messages"></div>
+    <div class="ai-suggestions" id="ai-suggestions"></div>
+    <form class="ai-input-form" id="ai-input-form">
+      <input type="text" id="ai-input" class="ai-input" placeholder="Hỏi AI về nhật ký và bữa ăn..." autocomplete="off" maxlength="500" aria-label="Tin nhắn cho AI">
+      <button type="submit" class="ai-send-btn" id="ai-send-btn" title="Gửi" aria-label="Gửi tin nhắn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </form>
+  </div>
+
   <script src="global-utils.js"></script>
   <script src="journal.js"></script>
+  <script src="ai-chat.js"></script>
+  <script>
+    initAIChat({
+      page: 'journal',
+      getContext: () => window.getJournalAIContext?.() || null
+    });
+  </script>
 </body>
 </html>

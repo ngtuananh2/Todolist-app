@@ -150,6 +150,23 @@
         if (regen.length) parts.push('🔄 Yêu cầu tạo lại lịch trình');
         return parts.length ? parts.join(' | ') : null;
       }
+    },
+    journal: {
+      welcome: `<p>Xin chào! Tôi là <strong>TaskFlow AI</strong> — trợ lý cho nhật ký và bữa ăn của bạn.</p>
+        <p>Tôi có thể giúp bạn:</p>
+        <ul>
+          <li>🍽️ Xem lại nhật ký bữa ăn và lượng calo đã ghi</li>
+          <li>🥗 Gợi ý cách ăn uống cân bằng và thực tế</li>
+          <li>📊 Giải thích xu hướng trong dữ liệu tháng đang xem</li>
+          <li>💡 Trả lời câu hỏi chung về món ăn và dinh dưỡng</li>
+        </ul>
+        <p>Ước tính dinh dưỡng chỉ mang tính tham khảo, không thay thế tư vấn y tế.</p>`,
+      suggestions: [
+        { label: '📊 Nhận xét bữa ăn', msg: 'Nhận xét nhật ký bữa ăn tháng này của tôi' },
+        { label: '🥗 Gợi ý bữa ăn cân bằng', msg: 'Gợi ý một bữa ăn cân bằng, dễ chuẩn bị' },
+        { label: '🍚 Ước tính calo', msg: 'Tôi nên cung cấp thông tin gì để ước tính calo sát hơn?' }
+      ],
+      actionMsg: () => null
     }
   };
 
