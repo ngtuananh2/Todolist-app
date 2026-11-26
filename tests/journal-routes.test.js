@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const express = require('express');
 const journalRoutes = require('../src/routes/journal.routes');
 
-test('rejects invalid journal months, dates, weights, and titles', async () => {
+test('rejects invalid journal months, dates, weights, meals, and titles', async () => {
   const app = express();
   app.use(express.json());
   app.use('/api/journal', journalRoutes);
@@ -32,6 +32,32 @@ test('rejects invalid journal months, dates, weights, and titles', async () => {
       body: JSON.stringify({ type: 'weight', date: '2026-05-01', weight: 501 })
     });
     assert.equal(invalidWeight.status, 400);
+
+    const invalidMeal = await fetch(baseUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        type: 'meal',
+        date: '2026-05-01',
+        mealTime: '25:30',
+        title: 'Cơm gà',
+        calories: 500
+      })
+    });
+    assert.equal(invalidMeal.status, 400);
+
+    const invalidCalories = await fetch(baseUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        type: 'meal',
+        date: '2026-05-01',
+        mealTime: '12:30',
+        title: 'Cơm gà',
+        calories: 10001
+      })
+    });
+    assert.equal(invalidCalories.status, 400);
 
     const missingTitle = await fetch(baseUrl, {
       method: 'POST',

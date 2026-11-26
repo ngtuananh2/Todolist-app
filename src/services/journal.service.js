@@ -10,6 +10,9 @@ function serializeEntry(entry) {
     weight: entry.weight,
     title: entry.title,
     content: entry.content,
+    mealTime: entry.mealTime,
+    calories: entry.calories,
+    calorieReason: entry.calorieReason,
     status: entry.status,
     category: entry.category,
     createdAt: entry.createdAt,
@@ -28,15 +31,17 @@ function getMonthBounds(month) {
 
 async function getEntries(month) {
   const { start, end } = getMonthBounds(month);
-  const [weights, memories, wishlist] = await Promise.all([
+  const [weights, memories, wishlist, meals] = await Promise.all([
     JournalEntry.find({ type: 'weight', date: { $gte: start, $lte: end } }).sort({ date: 1 }).lean(),
     JournalEntry.find({ type: 'memory', date: { $gte: start, $lte: end } }).sort({ date: -1, createdAt: -1 }).lean(),
-    JournalEntry.find({ type: 'wishlist' }).sort({ status: 1, createdAt: -1 }).lean()
+    JournalEntry.find({ type: 'wishlist' }).sort({ status: 1, createdAt: -1 }).lean(),
+    JournalEntry.find({ type: 'meal', date: { $gte: start, $lte: end } }).sort({ date: 1, mealTime: 1 }).lean()
   ]);
   return {
     weights: weights.map(serializeEntry),
     memories: memories.map(serializeEntry),
-    wishlist: wishlist.map(serializeEntry)
+    wishlist: wishlist.map(serializeEntry),
+    meals: meals.map(serializeEntry)
   };
 }
 
@@ -92,11 +97,18 @@ async function updateEntry(id, data) {
     update.date = data.date;
     update.title = data.title;
     update.content = data.content;
-  } else {
+  } else if (existing.type === 'wishlist') {
     update.title = data.title;
     update.content = data.content;
     update.status = data.status;
     update.category = data.category;
+  } else if (existing.type === 'meal') {
+    update.date = data.date;
+    update.title = data.title;
+    update.content = data.content;
+    update.mealTime = data.mealTime;
+    update.calories = data.calories;
+    update.calorieReason = data.calorieReason;
   }
 
   const entry = await JournalEntry.findByIdAndUpdate(id, update, {

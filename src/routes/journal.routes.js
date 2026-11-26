@@ -60,6 +60,26 @@ function normalizeEntry(body, isUpdate = false) {
     };
   }
 
+  if (body.type === 'meal') {
+    const calories = body.calories === '' || body.calories === null ? NaN : Number(body.calories);
+    if (!isValidDate(body.date)) throw invalid('Ngày ăn không hợp lệ');
+    if (typeof body.mealTime !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(body.mealTime)) {
+      throw invalid('Thời gian ăn không hợp lệ');
+    }
+    if (!Number.isInteger(calories) || calories < 0 || calories > 10000) {
+      throw invalid('Calo phải là số nguyên từ 0 đến 10.000 kcal');
+    }
+    return {
+      type: 'meal',
+      date: body.date,
+      mealTime: body.mealTime,
+      title: readText(body.title, 'Món ăn', 160, true),
+      content: readText(body.content, 'Khẩu phần', 1000),
+      calories,
+      calorieReason: readText(body.calorieReason, 'Ghi chú ước tính', 500)
+    };
+  }
+
   if (body.type === 'wishlist') {
     const status = body.status === undefined ? 'want' : body.status;
     if (!['want', 'in-progress', 'done'].includes(status)) {

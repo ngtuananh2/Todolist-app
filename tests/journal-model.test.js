@@ -59,3 +59,26 @@ test('does not require a title for daily-weight upserts', () => {
 
   assert.equal(required.call(query), false);
 });
+
+test('validates meal time and calorie fields', () => {
+  const meal = new JournalEntry({
+    ...timestamps,
+    type: 'meal',
+    date: '2026-05-01',
+    mealTime: '12:30',
+    title: 'Cơm gà',
+    calories: 650,
+    calorieReason: 'Ước tính theo khẩu phần thông thường'
+  });
+  assert.equal(meal.validateSync(), undefined);
+
+  const invalidMeal = new JournalEntry({
+    ...timestamps,
+    type: 'meal',
+    date: '2026-05-01',
+    mealTime: '25:30',
+    title: 'Cơm gà',
+    calories: 650
+  }).validateSync();
+  assert.ok(invalidMeal.errors.mealTime);
+});

@@ -383,7 +383,7 @@ const journalEntrySchema = new mongoose.Schema({
   type: {
     type: String,
     required: true,
-    enum: ['weight', 'memory', 'wishlist']
+    enum: ['weight', 'memory', 'wishlist', 'meal']
   },
   date: {
     type: String,
@@ -420,6 +420,23 @@ const journalEntrySchema = new mongoose.Schema({
     }
   },
   content: { type: String, default: '', maxlength: 5000 },
+  mealTime: {
+    type: String,
+    default: '',
+    validate: {
+      validator(value) {
+        return this.type !== 'meal' || /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
+      },
+      message: 'Thời gian ăn không hợp lệ'
+    }
+  },
+  calories: {
+    type: Number,
+    min: 0,
+    max: 10000,
+    required() { return this.type === 'meal'; }
+  },
+  calorieReason: { type: String, default: '', maxlength: 500 },
   status: {
     type: String,
     default: 'want',

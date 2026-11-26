@@ -69,6 +69,23 @@ router.post('/classify', async (req, res) => {
   }
 });
 
+router.post('/estimate-calories', async (req, res) => {
+  try {
+    const { food, details = '' } = req.body || {};
+    if (typeof food !== 'string' || !food.trim()) {
+      return res.status(400).json({ error: 'Tên món ăn không được để trống' });
+    }
+    if (food.trim().length > 500 || typeof details !== 'string' || details.length > 1000) {
+      return res.status(400).json({ error: 'Thông tin món ăn quá dài' });
+    }
+    const result = await aiService.estimateMealCalories(food.trim(), details.trim());
+    res.json(result);
+  } catch (err) {
+    console.error('AI Meal Calorie Estimate Error:', err);
+    sendAIError(res, err, 'Lỗi ước tính calo');
+  }
+});
+
 // GET /api/ai/report
 router.get('/report', async (req, res) => {
   try {

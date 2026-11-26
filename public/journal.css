@@ -307,6 +307,10 @@
   display: none;
 }
 
+.meal-chart-wrap.has-data .journal-empty-chart {
+  display: none;
+}
+
 .weight-feature-foot {
   padding-top: 12px;
   border-top: 1px solid var(--border-lt, var(--border));
@@ -538,6 +542,211 @@
   gap: 15px;
 }
 
+.meal-chart-card {
+  margin-bottom: 15px;
+  padding: 20px 22px 13px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 98% 0%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 42%),
+    var(--surface);
+}
+
+.meal-chart-heading,
+.meal-summary,
+.meal-item-top,
+.meal-item-content,
+.meal-time-label {
+  display: flex;
+  align-items: center;
+}
+
+.meal-chart-heading {
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.meal-chart-heading h2 {
+  margin: 4px 0 0;
+  color: var(--text);
+  font-size: 1.08rem;
+  font-weight: 640;
+}
+
+.meal-summary {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0 6px;
+  color: var(--text-3);
+  font-size: .73rem;
+}
+
+.meal-summary strong {
+  color: var(--text);
+  font-size: 1.45rem;
+  font-weight: 650;
+  letter-spacing: -.04em;
+}
+
+.meal-summary small {
+  width: 100%;
+  color: var(--text-3);
+  font-size: .68rem;
+  text-align: right;
+}
+
+.meal-chart-wrap {
+  position: relative;
+  min-height: 194px;
+  margin: 9px -5px 0;
+}
+
+.meal-chart {
+  display: block;
+  width: 100%;
+  height: 194px;
+  overflow: visible;
+}
+
+.meal-chart-note {
+  margin: 0;
+  padding-top: 9px;
+  border-top: 1px solid var(--border-lt, var(--border));
+  color: var(--text-3);
+  font-size: .69rem;
+}
+
+.meal-layout {
+  display: grid;
+  grid-template-columns: minmax(260px, .76fr) minmax(0, 1.24fr);
+  align-items: start;
+  gap: 15px;
+}
+
+.meal-form,
+.meal-entries {
+  padding: 21px;
+}
+
+.meal-form {
+  position: sticky;
+  top: 78px;
+}
+
+.meal-date-time {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr);
+  gap: 10px;
+}
+
+.meal-estimate-button {
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+}
+
+.meal-estimate-button:disabled {
+  cursor: wait;
+  opacity: .7;
+}
+
+.meal-estimate-result {
+  min-height: 0;
+  margin: -7px 0 0;
+  color: var(--text-3);
+  font-size: .72rem;
+  line-height: 1.5;
+}
+
+.meal-estimate-result:empty {
+  display: none;
+}
+
+.meal-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.meal-item {
+  padding: 13px 0;
+  border-top: 1px solid var(--border-lt, var(--border));
+}
+
+.meal-item-top {
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.meal-time-label {
+  gap: 6px;
+  color: var(--accent);
+  font-size: .7rem;
+  font-weight: 650;
+}
+
+.meal-time-label > span {
+  font-size: .95rem;
+}
+
+.meal-item-content {
+  align-items: flex-start;
+  gap: 10px;
+  padding-top: 8px;
+}
+
+.meal-item-mark {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.meal-item-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.meal-item h3 {
+  margin: 1px 0 3px;
+  color: var(--text);
+  font-size: .85rem;
+  font-weight: 640;
+}
+
+.meal-item p {
+  margin: 0;
+  color: var(--text-2);
+  font-size: .72rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.meal-item-reason {
+  display: block;
+  margin-top: 5px;
+  color: var(--text-3);
+  font-size: .66rem;
+  line-height: 1.45;
+}
+
+.meal-item-calories {
+  flex: 0 0 auto;
+  color: var(--text);
+  font-size: .83rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.meal-item-calories small {
+  margin-left: 3px;
+  color: var(--text-3);
+  font-size: .64rem;
+  font-weight: 500;
+}
+
 .memory-form,
 .memory-entries {
   padding: 21px;
@@ -726,10 +935,12 @@
 
 @media (max-width: 820px) {
   .weight-summary,
-  .memory-layout {
+  .memory-layout,
+  .meal-layout {
     grid-template-columns: 1fr;
   }
-  .memory-form {
+  .memory-form,
+  .meal-form {
     position: static;
   }
   .wishlist-form {
@@ -775,12 +986,21 @@
     padding: 0 8px;
     font-size: .72rem;
   }
+  .meal-chart-wrap {
+    min-height: 160px;
+  }
+  .meal-chart {
+    height: 160px;
+  }
   .weight-feature,
   .weight-form,
   .journal-list-card,
   .memory-form,
   .memory-entries,
-  .wishlist-compose {
+  .wishlist-compose,
+  .meal-chart-card,
+  .meal-form,
+  .meal-entries {
     padding: 16px;
   }
   .weight-latest-line strong {

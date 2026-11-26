@@ -5,8 +5,9 @@
   const today = getLocalDate();
   let selectedMonth = today.slice(0, 7);
   let selectedWishlistFilter = 'all';
-  let entries = { weights: [], memories: [], wishlist: [] };
+  let entries = { weights: [], memories: [], wishlist: [], meals: [] };
   let editingMemoryId = null;
+  let editingMealId = null;
   let editingWishlistId = null;
 
   function getLocalDate(date = new Date()) {
@@ -26,6 +27,14 @@
 
   function formatWeight(value) {
     return new Intl.NumberFormat('vi-VN', { minimumFractionDigits: 1, maximumFractionDigits: 2 }).format(value);
+  }
+
+  function formatCalories(value) {
+    return new Intl.NumberFormat('vi-VN').format(value);
+  }
+
+  function getLocalTime(date = new Date()) {
+    return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
   }
 
   function monthDate(month) {
@@ -69,6 +78,7 @@
       entries = await request(`/api/journal?month=${encodeURIComponent(selectedMonth)}`);
       renderWeights();
       renderMemories();
+      renderMeals();
       renderWishlist();
     } catch (error) {
       console.error('[journal] Cannot load entries:', error);
@@ -244,6 +254,125 @@
     `).join('');
   }
 
+    function renderMealChart(meals) {
+      const wrap = $('meal-chart-wrap');
+      const svg = $('meal-chart');
+      const empty = $('meal-chart-empty');
+      svg.replaceChildren();
+      wrap.classList.toggle('has-data', meals.length > 0);
+      empty.textContent = 'Ghi lại bữa ăn để xem lượng calo theo ngày.';
+      svg.setAttribute('aria-label', `Biểu đồ calo tháng ${selectedMonth}`);
+      if (!meals.length) return;
+
+      const width = 720;
+      const height = 210;
+      const inset = { top: 16, right: 16, bottom: 30, left: 48 };
+      const totals = new Map();
+      meals.forEach(meal => {
+        totals.set(meal.date, (totals.get(meal.date) || 0) + Number(meal.calories || 0));
+      });
+      const maximum = Math.max(...totals.values(), 100);
+      const chartMaximum = Math.ceil(maximum / 100) * 100;
+      const plotWidth = width - inset.left - inset.right;
+      const plotHeight = height - inset.top - inset.bottom;
+      const [, monthNumber] = selectedMonth.split('-').map(Number);
+      const daysInMonth = new Date(Number(selectedMonth.slice(0, 4)), monthNumber, 0).getDate();
+      const slotWidth = plotWidth / daysInMonth;
+      const createSvgElement = (name, attributes = {}) => {
+        const element = document.createElementNS('http://www.w3.org/2000/svg', name);
+        Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, String(value)));
+        return element;
+      };
+
+      for (let index = 0; index <= 2; index += 1) {
+        const value = chartMaximum * (1 - index / 2);
+        const y = inset.top + plotHeight * index / 2;
+        svg.append(createSvgElement('line', {
+          x1: inset.left,
+          x2: width - inset.right,
+          y1: y,
+          y2: y,
+          stroke: 'var(--border)',
+          'stroke-dasharray': '3 5'
+        }));
+        const label = createSvgElement('text', {
+          x: inset.left - 8,
+          y: y + 4,
+          fill: 'var(--text-3)',
+          'font-size': 10,
+          'text-anchor': 'end'
+        });
+        label.textContent = formatCalories(Math.round(value));
+        svg.append(label);
+      }
+
+      totals.forEach((value, date) => {
+        const day = Number(date.slice(-2));
+        const barHeight = value / chartMaximum * plotHeight;
+        const bar = createSvgElement('rect', {
+          x: inset.left + (day - 1) * slotWidth + slotWidth * .19,
+          y: inset.top + plotHeight - barHeight,
+          width: Math.max(3, slotWidth * .62),
+          height: Math.max(barHeight, 1),
+          rx: 3,
+          fill: 'var(--accent)',
+          opacity: '.88'
+        });
+        const title = createSvgElement('title');
+        title.textContent = `${formatDate(date, { day: 'numeric', month: 'long' })}: ${formatCalories(value)} kcal`;
+        bar.append(title);
+        svg.append(bar);
+      });
+
+      const ticks = [...new Set([1, Math.ceil(daysInMonth / 2), daysInMonth])];
+      ticks.forEach((day, index) => {
+        const label = createSvgElement('text', {
+          x: inset.left + (day - .5) * slotWidth,
+          y: height - 6,
+          fill: 'var(--text-3)',
+          'font-size': 10,
+          'text-anchor': index === 0 ? 'start' : index === ticks.length - 1 ? 'end' : 'middle'
+        });
+        label.textContent = String(day);
+        svg.append(label);
+      });
+    }
+
+    function renderMeals() {
+      const meals = entries.meals;
+      const totalCalories = meals.reduce((total, meal) => total + Number(meal.calories || 0), 0);
+      $('meal-total-calories').textContent = formatCalories(totalCalories);
+      $('meal-total-count').textContent = `${meals.length} bữa ăn`;
+      $('meal-list-count').textContent = String(meals.length);
+      renderMealChart(meals);
+
+      const list = $('meal-list');
+      if (!meals.length) {
+        list.innerHTML = '<div class="journal-empty-state">Chưa có bữa ăn nào trong tháng này.</div>';
+        return;
+      }
+      list.innerHTML = [...meals].reverse().map(item => `
+        <article class="meal-item">
+          <div class="meal-item-top">
+            <div class="meal-time-label"><span aria-hidden="true">◷</span>${escapeHtml(item.mealTime)} · ${escapeHtml(formatDate(item.date, { day: 'numeric', month: 'short' }))}</div>
+            <div class="journal-item-actions">
+              <button type="button" class="journal-text-action" data-edit-meal="${escapeHtml(item.id)}">Sửa</button>
+              <button type="button" class="journal-text-action danger" data-delete-entry="${escapeHtml(item.id)}" aria-label="Xóa bữa ăn ${escapeHtml(item.title)}">Xóa</button>
+            </div>
+          </div>
+          <div class="meal-item-content">
+            <span class="meal-item-mark" aria-hidden="true">◒</span>
+            <div class="meal-item-copy">
+              <h3>${escapeHtml(item.title)}</h3>
+              ${item.content ? `<p>${escapeHtml(item.content)}</p>` : ''}
+              ${item.calorieReason ? `<small class="meal-item-reason">AI: ${escapeHtml(item.calorieReason)}</small>` : ''}
+            </div>
+            <strong class="meal-item-calories">${escapeHtml(formatCalories(item.calories))}<small>kcal</small></strong>
+          </div>
+        </article>
+      `).join('');
+    }
+
   function renderMemories() {
     const list = $('memory-list');
     $('memory-list-count').textContent = String(entries.memories.length);
@@ -340,6 +469,20 @@
     $('memory-cancel').hidden = true;
   }
 
+  function resetMealForm() {
+    $('meal-form').reset();
+    editingMealId = null;
+    $('meal-form').dataset.editingId = '';
+    $('meal-date').value = dateForSelectedMonth();
+    $('meal-time').value = getLocalTime();
+    $('meal-calorie-reason').value = '';
+    $('meal-estimate-result').textContent = '';
+    $('meal-form-eyebrow').textContent = 'GHI LẠI BỮA ĂN';
+    $('meal-form-title').textContent = 'Hôm nay bạn ăn gì?';
+    $('meal-save').textContent = 'Lưu bữa ăn';
+    $('meal-cancel').hidden = true;
+  }
+
   function resetWishlistForm() {
     $('wishlist-form').reset();
     editingWishlistId = null;
@@ -404,6 +547,70 @@
     }
   }
 
+  async function submitMeal(event) {
+    event.preventDefault();
+    const button = $('meal-save');
+    const editing = Boolean(editingMealId);
+    const id = editingMealId;
+    const body = {
+      type: 'meal',
+      title: $('meal-title').value,
+      date: $('meal-date').value,
+      mealTime: $('meal-time').value,
+      content: $('meal-details').value,
+      calories: Number($('meal-calories').value),
+      calorieReason: $('meal-calorie-reason').value
+    };
+    const idleText = editing ? 'Cập nhật bữa ăn' : 'Lưu bữa ăn';
+    setSubmitting(button, true, idleText);
+    try {
+      await request(editing ? `/api/journal/${encodeURIComponent(id)}` : '/api/journal', editing ? 'PUT' : 'POST', body);
+      selectedMonth = body.date.slice(0, 7);
+      announce(editing ? 'Đã cập nhật bữa ăn' : 'Đã lưu bữa ăn');
+      resetMealForm();
+      await loadEntries();
+    } catch (error) {
+      console.error('[journal] Cannot save meal:', error);
+      announce(error.message || 'Không thể lưu bữa ăn', 'error');
+    } finally {
+      setSubmitting(button, false, idleText);
+    }
+  }
+
+  function clearMealEstimate() {
+    if ($('meal-calorie-reason').value) $('meal-calories').value = '';
+    $('meal-calorie-reason').value = '';
+    $('meal-estimate-result').textContent = '';
+  }
+
+  async function estimateMealCalories() {
+    const button = $('meal-estimate');
+    const food = $('meal-title').value.trim();
+    if (!food) {
+      announce('Hãy nhập tên món ăn trước khi ước tính', 'error');
+      $('meal-title').focus();
+      return;
+    }
+    const idleText = '✦ AI ước tính calo';
+    setSubmitting(button, true, idleText);
+    $('meal-estimate-result').textContent = 'AI đang ước tính khẩu phần...';
+    try {
+      const result = await request('/api/ai/estimate-calories', 'POST', {
+        food,
+        details: $('meal-details').value
+      });
+      $('meal-calories').value = result.calories;
+      $('meal-calorie-reason').value = result.reason;
+      $('meal-estimate-result').textContent = `Ước tính ${formatCalories(result.calories)} kcal · ${result.reason}`;
+    } catch (error) {
+      console.error('[journal] Cannot estimate meal calories:', error);
+      $('meal-estimate-result').textContent = '';
+      announce(error.message || 'Không thể ước tính calo', 'error');
+    } finally {
+      setSubmitting(button, false, idleText);
+    }
+  }
+
   async function submitWishlist(event) {
     event.preventDefault();
     const button = $('wishlist-save');
@@ -438,6 +645,7 @@
     try {
       await request(`/api/journal/${encodeURIComponent(id)}`, 'DELETE');
       if (id === editingMemoryId) resetMemoryForm();
+      if (id === editingMealId) resetMealForm();
       if (id === editingWishlistId) resetWishlistForm();
       announce('Đã xóa ghi chép');
       await loadEntries();
@@ -470,6 +678,27 @@
     $('memory-save').textContent = 'Cập nhật kỷ niệm';
     $('memory-cancel').hidden = false;
     $('memory-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function editMeal(id) {
+    const entry = entries.meals.find(item => item.id === id);
+    if (!entry) return;
+    editingMealId = id;
+    $('meal-form').dataset.editingId = id;
+    $('meal-title').value = entry.title;
+    $('meal-date').value = entry.date;
+    $('meal-time').value = entry.mealTime;
+    $('meal-details').value = entry.content || '';
+    $('meal-calories').value = entry.calories;
+    $('meal-calorie-reason').value = entry.calorieReason || '';
+    $('meal-estimate-result').textContent = entry.calorieReason
+      ? `Ước tính ${formatCalories(entry.calories)} kcal · ${entry.calorieReason}`
+      : '';
+    $('meal-form-eyebrow').textContent = 'ĐANG CHỈNH SỬA';
+    $('meal-form-title').textContent = 'Cập nhật bữa ăn';
+    $('meal-save').textContent = 'Cập nhật bữa ăn';
+    $('meal-cancel').hidden = false;
+    $('meal-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   function editWishlist(id) {
@@ -521,6 +750,7 @@
     selectedMonth = `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}`;
     resetWeightForm();
     resetMemoryForm();
+    if (!editingMealId) resetMealForm();
     loadEntries();
   }
 
@@ -530,6 +760,7 @@
       selectedMonth = $('journal-month').value;
       resetWeightForm();
       resetMemoryForm();
+      if (!editingMealId) resetMealForm();
       loadEntries();
     });
     $('journal-month-prev').addEventListener('click', () => shiftMonth(-1));
@@ -538,6 +769,11 @@
     $('weight-date').addEventListener('change', fillWeightForDate);
     $('memory-form').addEventListener('submit', submitMemory);
     $('memory-cancel').addEventListener('click', resetMemoryForm);
+    $('meal-form').addEventListener('submit', submitMeal);
+    $('meal-estimate').addEventListener('click', estimateMealCalories);
+    $('meal-cancel').addEventListener('click', resetMealForm);
+    $('meal-title').addEventListener('input', clearMealEstimate);
+    $('meal-details').addEventListener('input', clearMealEstimate);
     $('wishlist-form').addEventListener('submit', submitWishlist);
     $('wishlist-cancel').addEventListener('click', resetWishlistForm);
     $('journal-export').addEventListener('click', () => window.globalUtils?.exportModule('journal'));
@@ -567,6 +803,7 @@
       if (!target) return;
       if (target.dataset.editWeight) editWeight(target.dataset.editWeight);
       if (target.dataset.editMemory) editMemory(target.dataset.editMemory);
+      if (target.dataset.editMeal) editMeal(target.dataset.editMeal);
       if (target.dataset.editWishlist) editWishlist(target.dataset.editWishlist);
       if (target.dataset.deleteEntry) deleteEntry(target.dataset.deleteEntry);
     });
@@ -585,6 +822,8 @@
   $('journal-month').value = selectedMonth;
   $('weight-date').value = dateForSelectedMonth();
   $('memory-date').value = dateForSelectedMonth();
+  $('meal-date').value = dateForSelectedMonth();
+  $('meal-time').value = getLocalTime();
   bindEvents();
   loadEntries();
 })();

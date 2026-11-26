@@ -112,6 +112,9 @@
         <button type="button" class="journal-tab" role="tab" id="tab-memory" aria-selected="false" aria-controls="panel-memory" data-tab="memory">
           <span aria-hidden="true">✧</span> Điều đáng nhớ
         </button>
+        <button type="button" class="journal-tab" role="tab" id="tab-meal" aria-selected="false" aria-controls="panel-meal" data-tab="meal">
+          <span aria-hidden="true">◒</span> Bữa ăn
+        </button>
         <button type="button" class="journal-tab" role="tab" id="tab-wishlist" aria-selected="false" aria-controls="panel-wishlist" data-tab="wishlist">
           <span aria-hidden="true">♡</span> Wishlist
         </button>
@@ -198,6 +201,73 @@
               <span class="journal-count" id="memory-list-count">0</span>
             </div>
             <div class="memory-list" id="memory-list"></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="journal-panel" id="panel-meal" role="tabpanel" aria-labelledby="tab-meal" data-panel="meal" hidden>
+        <article class="journal-card meal-chart-card">
+          <div class="meal-chart-heading">
+            <div>
+              <span class="journal-overline">NĂNG LƯỢNG THEO NGÀY</span>
+              <h2>Calo trong tháng</h2>
+            </div>
+            <div class="meal-summary">
+              <strong id="meal-total-calories">0</strong><span>kcal</span>
+              <small id="meal-total-count">0 bữa ăn</small>
+            </div>
+          </div>
+          <div class="meal-chart-wrap" id="meal-chart-wrap">
+            <div class="journal-empty-chart" id="meal-chart-empty">Ghi lại bữa ăn để xem lượng calo theo ngày.</div>
+            <svg class="meal-chart" id="meal-chart" viewBox="0 0 720 210" role="img" aria-label="Biểu đồ calo các bữa ăn trong tháng"></svg>
+          </div>
+          <p class="meal-chart-note">Calo là ước tính tham khảo, có thể thay đổi theo khẩu phần và cách chế biến.</p>
+        </article>
+        <div class="meal-layout">
+          <form class="journal-card journal-form meal-form" id="meal-form">
+            <div class="journal-card-heading">
+              <span class="journal-overline" id="meal-form-eyebrow">GHI LẠI BỮA ĂN</span>
+              <h2 id="meal-form-title">Hôm nay bạn ăn gì?</h2>
+            </div>
+            <label class="journal-field">
+              <span>Món ăn</span>
+              <input type="text" name="title" id="meal-title" maxlength="160" placeholder="Ví dụ: Cơm gà, rau luộc..." required>
+            </label>
+            <div class="meal-date-time">
+              <label class="journal-field">
+                <span>Ngày</span>
+                <input type="date" name="date" id="meal-date" required>
+              </label>
+              <label class="journal-field">
+                <span>Thời gian</span>
+                <input type="time" name="mealTime" id="meal-time" required>
+              </label>
+            </div>
+            <label class="journal-field">
+              <span>Khẩu phần / cách chế biến <small>(giúp AI ước tính sát hơn)</small></span>
+              <textarea name="content" id="meal-details" maxlength="1000" rows="3" placeholder="1 bát cơm, 150g ức gà áp chảo..."></textarea>
+            </label>
+            <label class="journal-field">
+              <span>Năng lượng</span>
+              <div class="journal-input-suffix">
+                <input type="number" name="calories" id="meal-calories" min="0" max="10000" step="1" placeholder="Nhấn AI ước tính hoặc nhập thủ công" required>
+                <span>kcal</span>
+              </div>
+            </label>
+            <input type="hidden" id="meal-calorie-reason">
+            <button type="button" class="journal-button meal-estimate-button" id="meal-estimate">✦ AI ước tính calo</button>
+            <p class="meal-estimate-result" id="meal-estimate-result" aria-live="polite"></p>
+            <div class="journal-form-actions">
+              <button type="submit" class="journal-button journal-button-primary" id="meal-save">Lưu bữa ăn</button>
+              <button type="button" class="journal-button journal-button-quiet" id="meal-cancel" hidden>Hủy sửa</button>
+            </div>
+          </form>
+          <section class="journal-card journal-list-card meal-entries">
+            <div class="journal-list-heading">
+              <div><span class="journal-overline">NHẬT KÝ ĂN UỐNG</span><h2>Bữa ăn trong tháng</h2></div>
+              <span class="journal-count" id="meal-list-count">0</span>
+            </div>
+            <div class="meal-list" id="meal-list"></div>
           </section>
         </div>
       </section>

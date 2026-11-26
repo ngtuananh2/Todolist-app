@@ -135,6 +135,37 @@ Chỉ gợi ý nhãn nếu có trong danh sách. Priority dựa trên mức đ�
     return { priority: 'none', suggestedTags: [], reasoning: '' };
   }
 
+  async estimateMealCalories(food, details = '') {
+    const hasAnyAIProvider = isGroqConfigured || isGeminiConfigured || isOpenRouterConfigured || isOpenAIConfigured;
+    if (!hasAnyAIProvider) throw createAIConfigError();
+
+    const response = await groq.chat.completions.create({
+      model: GROQ_MODEL,
+      messages: [
+        {
+          role: 'system',
+          content: 'Bạn là trợ lý ước tính dinh dưỡng. Chỉ đưa ra ước tính gần đúng, không khẳng định chính xác. Trả lời duy nhất JSON hợp lệ với dạng {"calories": số nguyên kcal, "reason": "giải thích ngắn bằng tiếng Việt"}.'
+        },
+        {
+          role: 'user',
+          content: `Ước tính tổng calo cho bữa ăn sau. Món ăn: ${food}${details ? `; khẩu phần/cách chế biến: ${details}` : ''}. Chọn một ước tính hợp lý theo khẩu phần phổ biến; nếu thiếu thông tin, nêu giả định ngắn trong reason.`
+        }
+      ],
+      temperature: 0.2,
+      max_tokens: 200
+    });
+
+    const raw = response?.choices?.[0]?.message?.content?.trim() || '';
+    const jsonMatch = raw.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) throw new Error('AI không trả về kết quả calo hợp lệ');
+    const result = JSON.parse(jsonMatch[0]);
+    const calories = Number(result.calories);
+    if (!Number.isInteger(calories) || calories < 0 || calories > 10000 || typeof result.reason !== 'string') {
+      throw new Error('AI trả về kết quả calo không hợp lệ');
+    }
+    return { calories, reason: result.reason.slice(0, 500) };
+  }
+
   /**
    * AI weekly productivity report
    */
