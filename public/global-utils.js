@@ -124,16 +124,18 @@
   const COLOR_PALETTES = ['midnight', 'forest', 'lagoon', 'terracotta'];
 
   const PAGES = [
-    { key: '1', label: 'Dashboard', url: '/dashboard.html' },
-    { key: '2', label: 'Công việc', url: '/' },
-    { key: '3', label: 'Habit Tracker', url: '/habit.html' },
-    { key: '4', label: 'Second Brain', url: '/brain.html' },
-    { key: '5', label: 'ForumFlash', url: 'https://www.forumflashstudy.com/', external: true },
-    { key: '6', label: 'Trading', url: '/trading.html' },
-    { label: 'Nhật ký', url: '/journal.html' },
-    { label: 'Lịch trình', url: '/schedule.html' },
-    { label: 'Cài đặt', url: '/settings.html' },
-    { label: 'English cũ', url: '/english.html' }
+    { key: '1', label: 'Dashboard', url: '/dashboard.html', icon: '📊' },
+    { key: '2', label: 'Công việc', url: '/', icon: '✓' },
+    { key: '3', label: 'Habit Tracker', url: '/habit.html', icon: '⚡' },
+    { key: '4', label: 'Second Brain', url: '/brain.html', icon: '🧠' },
+    { key: '5', label: 'Trading', url: '/trading.html', icon: '📈' },
+    { key: '6', label: 'Chart', url: '/chart.html', icon: '📉' },
+    { label: 'Nhật ký', url: '/journal.html', icon: '📔' },
+    { label: 'Lịch trình', url: '/schedule.html', icon: '📅' },
+    { label: 'Hôm nay', url: '/today.html', icon: '☀️' },
+    { label: 'Cài đặt', url: '/settings.html', icon: '⚙️' },
+    { label: 'ForumFlash', url: 'https://www.forumflashstudy.com/', external: true, icon: '🌐' },
+    { label: 'English cũ', url: '/english.html', icon: '🇬🇧' }
   ];
 
   const MODULE_ICONS = {
@@ -426,17 +428,21 @@
       const path = page.url.replace(/\/+$/, '') || '/';
       const active = path === currentPath ? ' aria-current="page"' : '';
       const external = page.external ? ' target="_blank" rel="noopener noreferrer"' : '';
-      return `<a class="gu-nav-menu-link"${active} href="${page.url}"${external}>${escHtml(page.label)}</a>`;
+      const icon = page.icon ? `<span class="gu-nav-menu-icon">${page.icon}</span>` : '';
+      return `<a class="gu-nav-menu-link"${active} href="${page.url}"${external}>${icon}<span>${escHtml(page.label)}</span></a>`;
     }).join('');
 
     const wrapper = document.createElement('div');
     wrapper.className = 'gu-nav-menu-wrap';
     wrapper.innerHTML = `
-      <button class="nav-btn gu-nav-menu-toggle" id="gu-nav-menu" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="gu-nav-menu-panel" title="Mở điều hướng">
+      <button class="nav-btn gu-nav-menu-toggle" id="gu-nav-menu" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="gu-nav-menu-panel" title="Tất cả trang điều hướng">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
         <span class="gu-nav-menu-label">Mục</span>
       </button>
-      <div class="gu-nav-menu-panel" id="gu-nav-menu-panel" role="menu" hidden>${links}</div>
+      <div class="gu-nav-menu-panel" id="gu-nav-menu-panel" role="menu" hidden>
+        <div class="gu-nav-menu-header">Tất cả trang</div>
+        <div class="gu-nav-menu-grid">${links}</div>
+      </div>
     `;
     navRight.prepend(wrapper);
 
@@ -445,6 +451,7 @@
     const setOpen = open => {
       panel.hidden = !open;
       toggle.setAttribute('aria-expanded', String(open));
+      toggle.classList.toggle('active', open);
     };
 
     toggle.addEventListener('click', event => {
@@ -463,6 +470,71 @@
         toggle.focus();
       }
     });
+  }
+
+  function initNavScrollControls() {
+    const navCenter = document.querySelector('.nav-center');
+    if (!navCenter || navCenter.dataset.scrollInit) return;
+    navCenter.dataset.scrollInit = 'true';
+
+    // Enable horizontal scrolling with vertical mouse wheel
+    navCenter.addEventListener('wheel', (e) => {
+      if (e.deltaY !== 0) {
+        const maxScroll = navCenter.scrollWidth - navCenter.clientWidth;
+        if (maxScroll > 2) {
+          e.preventDefault();
+          navCenter.scrollBy({ left: e.deltaY * 1.5, behavior: 'smooth' });
+        }
+      }
+    }, { passive: false });
+
+    // Wrap navCenter to add sleek scroll arrows
+    const parent = navCenter.parentElement;
+    if (parent && !parent.classList.contains('nav-center-wrapper')) {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'nav-center-wrapper';
+      navCenter.parentNode.insertBefore(wrapper, navCenter);
+      wrapper.appendChild(navCenter);
+
+      const prevBtn = document.createElement('button');
+      prevBtn.className = 'nav-scroll-arrow nav-scroll-prev';
+      prevBtn.type = 'button';
+      prevBtn.title = 'Cuộn sang trái';
+      prevBtn.setAttribute('aria-label', 'Cuộn sang trái');
+      prevBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>';
+
+      const nextBtn = document.createElement('button');
+      nextBtn.className = 'nav-scroll-arrow nav-scroll-next';
+      nextBtn.type = 'button';
+      nextBtn.title = 'Cuộn sang phải';
+      nextBtn.setAttribute('aria-label', 'Cuộn sang phải');
+      nextBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>';
+
+      wrapper.prepend(prevBtn);
+      wrapper.appendChild(nextBtn);
+
+      prevBtn.addEventListener('click', () => {
+        navCenter.scrollBy({ left: -240, behavior: 'smooth' });
+      });
+
+      nextBtn.addEventListener('click', () => {
+        navCenter.scrollBy({ left: 240, behavior: 'smooth' });
+      });
+
+      const checkOverflow = () => {
+        const maxScroll = navCenter.scrollWidth - navCenter.clientWidth;
+        const hasOverflow = maxScroll > 4;
+        wrapper.classList.toggle('has-overflow', hasOverflow);
+        const sl = navCenter.scrollLeft;
+        wrapper.classList.toggle('can-scroll-left', sl > 4);
+        wrapper.classList.toggle('can-scroll-right', sl < maxScroll - 4);
+      };
+
+      navCenter.addEventListener('scroll', checkOverflow, { passive: true });
+      window.addEventListener('resize', checkOverflow, { passive: true });
+      setTimeout(checkOverflow, 150);
+      setTimeout(checkOverflow, 600);
+    }
   }
 
   async function injectAccountControls() {
@@ -1002,6 +1074,7 @@
     }
     startNavDateTimeClock();
     injectCompactNavigation();
+    initNavScrollControls();
     injectUI();
     installToastAlerts();
     bindDesktopUpdateNotifications();
