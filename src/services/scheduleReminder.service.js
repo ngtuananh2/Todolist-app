@@ -25,12 +25,12 @@ function getTransport() {
   if (!transport) {
     const port = Number(process.env.SMTP_PORT) || 587;
     transport = nodemailer.createTransport({
-      host: process.env.SMTP_HOST,
+      host: process.env.SMTP_HOST.trim(),
       port,
-      secure: process.env.SMTP_SECURE === 'true' || port === 465,
+      secure: String(process.env.SMTP_SECURE).trim().toLowerCase() === 'true' || port === 465,
       auth: {
-        user: process.env.SMTP_USER,
-        pass: process.env.SMTP_PASS
+        user: process.env.SMTP_USER.trim(),
+        pass: process.env.SMTP_PASS.trim().replace(/\s+/g, '')
       }
     });
   }
@@ -220,6 +220,11 @@ function startScheduleReminderWorker() {
   }
 
   console.log(`📧 Email nhắc lịch đang hoạt động (${TIME_ZONE}) tới ${EMAIL_TO}`);
+  getTransport().verify().then(() => {
+    console.log('✅ SMTP sẵn sàng gửi email nhắc việc');
+  }).catch(error => {
+    console.error('❌ SMTP không sẵn sàng:', error.message);
+  });
   checkDueReminders();
   return setInterval(checkDueReminders, 15000);
 }

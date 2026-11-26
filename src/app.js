@@ -22,6 +22,7 @@ const settingsRoutes = require('./routes/settings.routes');
 const scheduleRoutes = require('./routes/schedule.routes');
 const journalRoutes = require('./routes/journal.routes');
 const authRoutes = require('./routes/auth.routes');
+const chartRoutes = require('./routes/chart.routes');
 const { attachUser, requireAuth } = require('./middleware/auth');
 
 // ==================== EXPRESS APP SETUP ====================
@@ -33,6 +34,7 @@ function createApp({ databaseReady } = {}) {
   const cspDirectives = helmet.contentSecurityPolicy.getDefaultDirectives();
   cspDirectives['script-src'] = ["'self'", "'unsafe-inline'"];
   cspDirectives['script-src-attr'] = ["'unsafe-inline'"];
+  cspDirectives['connect-src'] = ["'self'", 'wss:', 'https:'];
   app.use(helmet({ contentSecurityPolicy: { directives: cspDirectives } }));
   app.use(compression({ level: 6, threshold: 1024 }));
   app.use(securityHeaders);
@@ -55,6 +57,7 @@ function createApp({ databaseReady } = {}) {
     app.use('/api', databaseReadyMiddleware(databaseReady));
   }
   app.use(cacheMiddleware);
+  app.use('/api/chart', chartRoutes);
   app.use('/api/auth', authRoutes);
   app.use('/api/trading/mt5', mt5SyncRoutes);
   app.use('/api', attachUser, requireAuth);

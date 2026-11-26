@@ -1279,6 +1279,15 @@ input, select, textarea { font-family: inherit; font-size: 0.85rem; }
 }
 @media (max-width: 480px) {
   .kpi-grid { grid-template-columns: 1fr; }
+  .overview-hero {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .overview-hero-side {
+    min-width: 0;
+    text-align: left;
+    width: 100%;
+  }
   .trading-main {
     padding: 20px 12px;
     padding-top: var(--nav-h, 56px);

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TaskFlow — Chart</title>
+  <link rel="stylesheet" href="/trading.css">
+  <link rel="stylesheet" href="/chart.css">
+</head>
+<body>
+  <nav class="chart-navbar">
+    <a class="chart-brand" href="/dashboard.html">TaskFlow</a>
+    <div class="chart-nav-links">
+      <a href="/trading.html">Trading</a>
+      <a class="active" href="/chart.html">Chart</a>
+      <a href="/journal.html">Nhật ký</a>
+    </div>
+    <button class="chart-icon-button" id="chart-theme" type="button" title="Đổi giao diện">◐</button>
+  </nav>
+
+  <main class="chart-workspace">
+    <header class="chart-toolbar">
+      <div class="chart-symbol-picker">
+        <button id="chart-symbol-button" type="button">BTCUSDT <span>⌄</span></button>
+        <div class="chart-symbol-menu" id="chart-symbol-menu" hidden>
+          <input id="chart-symbol-search" type="search" placeholder="Tìm symbol..." autocomplete="off">
+          <div id="chart-symbol-list"></div>
+        </div>
+      </div>
+      <div class="chart-timeframes" id="chart-timeframes">
+        <button data-interval="1s">1s</button>
+        <button data-interval="10s">10s</button>
+        <button data-interval="30s">30s</button>
+        <button data-interval="1m">1m</button>
+        <button data-interval="3m">3m</button>
+        <button data-interval="5m">5m</button>
+        <button data-interval="15m" class="active">15m</button>
+        <button data-interval="30m">30m</button>
+        <button data-interval="1h">1H</button>
+        <button data-interval="4h">4H</button>
+        <button data-interval="1d">1D</button>
+      </div>
+      <button class="chart-tool" id="chart-indicator-button" type="button">ƒx <span>Chỉ báo</span></button>
+      <button class="chart-tool" id="chart-pine-button" type="button">Pine</button>
+      <button class="chart-tool" id="chart-refresh" type="button">↻</button>
+      <button class="chart-tool" id="chart-fullscreen" type="button">⛶</button>
+      <button class="chart-tool" id="chart-reset-view" type="button" title="Đặt lại khung xem">↺</button>
+      <button class="chart-tool" id="chart-follow-live" type="button" title="Theo nến mới nhất">● Live</button>
+      <div class="chart-horizontal-zoom" aria-label="Thu phóng theo chiều ngang">
+        <button class="chart-tool" id="chart-horizontal-out" type="button" title="Thu nhỏ các nến">−</button>
+        <button class="chart-tool" id="chart-horizontal-in" type="button" title="Phóng to các nến">＋</button>
+        <button class="chart-tool" id="chart-fit-all" type="button" title="Hiện toàn bộ nến">Tất cả</button>
+      </div>
+      <div class="chart-vertical-zoom" aria-label="Thu phóng theo chiều dọc">
+        <button class="chart-tool" id="chart-vertical-in" type="button" title="Phóng to theo chiều dọc">＋</button>
+        <button class="chart-tool" id="chart-vertical-out" type="button" title="Thu nhỏ theo chiều dọc">−</button>
+      </div>
+      <span class="chart-candle-countdown" id="chart-candle-countdown">--:--</span>
+    </header>
+
+    <section class="chart-layout">
+      <aside class="chart-watchlist">
+        <div class="chart-watchlist-title">Watchlist</div>
+        <button data-symbol="BTCUSDT">BTCUSDT</button>
+        <button data-symbol="ETHUSDT">ETHUSDT</button>
+        <button data-symbol="BNBUSDT">BNBUSDT</button>
+        <button data-symbol="SOLUSDT">SOLUSDT</button>
+        <button data-symbol="XAUUSDT">XAUUSDT</button>
+        <button data-symbol="NQ1!">NQ1!</button>
+      </aside>
+      <div class="chart-stage">
+        <div class="chart-quote" id="chart-quote">Đang tải dữ liệu...</div>
+        <canvas id="chart-canvas" aria-label="Biểu đồ nến realtime"></canvas>
+        <div class="chart-status" id="chart-status">Đang kết nối...</div>
+      </div>
+    </section>
+  </main>
+
+  <div class="chart-modal-backdrop" id="chart-indicator-modal" hidden>
+    <div class="chart-modal">
+      <div class="chart-modal-heading">
+        <h2>Chỉ báo</h2>
+        <button type="button" data-close-modal="chart-indicator-modal">×</button>
+      </div>
+      <div class="indicator-grid">
+        <button data-indicator="SMA">SMA · Trung bình động đơn</button>
+        <button data-indicator="EMA">EMA · Trung bình động hàm mũ</button>
+        <button data-indicator="BB">Bollinger Bands</button>
+        <button data-indicator="RSI">RSI · Chỉ số sức mạnh tương đối</button>
+        <button data-indicator="HEATMAP">Heatmap · Khối lượng theo mức</button>
+        <button data-indicator="DELTA">Delta · Chênh lệch mua/bán</button>
+      </div>
+      <div class="indicator-active" id="indicator-active"></div>
+    </div>
+  </div>
+
+  <div class="chart-modal-backdrop" id="chart-pine-modal" hidden>
+    <div class="chart-modal chart-pine-modal">
+      <div class="chart-modal-heading">
+        <h2>Nhập chỉ báo Pine</h2>
+        <button type="button" data-close-modal="chart-pine-modal">×</button>
+      </div>
+      <input id="chart-pine-file" type="file" accept=".pine,.txt,.js,application/json,text/plain">
+      <textarea id="chart-pine-source" placeholder="// Chương trình Pine Script hoặc mã JavaScript indicator"></textarea>
+      <p class="chart-pine-note">Pine Script không thể thực thi trực tiếp trong trình duyệt. TaskFlow lưu và phân tích cú pháp cơ bản; công thức phải được chuyển sang module JavaScript trước khi chạy trên biểu đồ.</p>
+      <button class="chart-save-button" id="chart-pine-save" type="button">Lưu chỉ báo</button>
+    </div>
+  </div>
+
+  <script src="/global-utils.js"></script>
+  <script src="/chart.js"></script>
+</body>
+</html>

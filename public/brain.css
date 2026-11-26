@@ -984,6 +984,18 @@ body {
   .md-toolbar { flex-wrap: wrap; }
 }
 
+@media (max-width: 640px) {
+  .sb-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow: visible;
+  }
+
+  .sb-stat-item {
+    min-width: 0;
+  }
+}
+
 /* ==================== MARKDOWN EDITOR ==================== */
 .md-hint {
   font-weight: 400;

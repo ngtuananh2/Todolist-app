@@ -1519,5 +1519,19 @@ async function init() {
   }
   initNotifications();
   updateViewToggle();
+
+  // Mobile sidebar collapsible
+  const mobileSidebarToggle = document.getElementById('mobile-sidebar-toggle');
+  const sidebarEl = document.getElementById('sidebar');
+  if (mobileSidebarToggle && sidebarEl) {
+    mobileSidebarToggle.addEventListener('click', () => {
+      const isOpen = sidebarEl.classList.toggle('mobile-open');
+      mobileSidebarToggle.classList.toggle('active', isOpen);
+      mobileSidebarToggle.setAttribute('aria-expanded', String(isOpen));
+      if (isOpen) {
+        sidebarEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    });
+  }
 }
 init();

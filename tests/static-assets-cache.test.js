@@ -12,6 +12,7 @@ test('revalidates HTML, CSS, and JavaScript assets after app updates', async () 
     for (const asset of [
       '/schedule.html', '/schedule.css', '/schedule.js',
       '/journal.html', '/journal.css', '/journal.js',
+      '/chart.html', '/chart.css', '/chart.js',
       '/global-utils.js', '/sw.js'
     ]) {
       const response = await fetch(`${baseUrl}${asset}`);

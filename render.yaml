@@ -20,3 +20,19 @@ services:
         sync: false
       - key: GEMINI_API_KEY
         sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        sync: false
+      - key: SMTP_SECURE
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: SMTP_FROM
+        sync: false
+      - key: EMAIL_TO
+        sync: false
+      - key: SCHEDULE_TIMEZONE
+        value: Asia/Ho_Chi_Minh

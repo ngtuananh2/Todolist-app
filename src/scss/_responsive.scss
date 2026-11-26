@@ -1,36 +1,63 @@
 // ==============================================
-//   TaskFlow — Responsive
+//   TaskFlow — Responsive (Mobile-Optimized)
 // ==============================================
 @use 'variables' as *;
 @use 'mixins' as *;
 
+// ============================================
+//   TABLET & MOBILE SHARED (≤ 768px)
+// ============================================
 @include tablet {
   .layout {
-    grid-template-columns: 1fr;
-    gap: 0;
-    padding: 20px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 16px 14px;
+    max-width: 100%;
+  }
+
+  // Show content first so user can focus on tasks immediately
+  .content {
+    order: 1;
+    width: 100%;
+    min-width: 0;
   }
 
   .sidebar {
+    order: 2;
     position: static;
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 10px;
-    padding-bottom: 20px;
-    border-bottom: 1px solid var(--border-lt);
+    width: 100%;
+    gap: 16px;
     margin-bottom: 24px;
+    padding: 0;
+
+    // Collapsible behaviour on mobile
+    &.mobile-collapsible {
+      display: none;
+
+      &.mobile-open {
+        display: flex;
+        flex-direction: column;
+        animation: mobileFadeIn .25s ease;
+      }
+    }
+  }
+
+  @keyframes mobileFadeIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to   { opacity: 1; transform: translateY(0); }
   }
 
   .sidebar-section {
     flex-direction: row;
+    flex-wrap: wrap;
     gap: 8px;
-    flex: 1;
-    min-width: 100%;
+    width: 100%;
 
     &:first-child {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      min-width: 100%;
+      gap: 8px;
 
       .sidebar-title {
         grid-column: 1 / -1;
@@ -40,50 +67,153 @@
 
   .sidebar-title {
     width: 100%;
+    font-size: .75rem;
+    margin-bottom: 4px;
+  }
+
+  .stat-card {
+    padding: 12px 14px;
   }
 
   .progress-card {
     flex-direction: row;
+    justify-content: flex-start;
+    padding: 14px 18px;
     gap: 16px;
+    width: 100%;
   }
 
   .progress-ring-wrap svg {
-    width: 56px;
-    height: 56px;
+    width: 60px;
+    height: 60px;
   }
 
   .btn-clear {
     width: 100%;
+    min-height: 42px;
   }
 
-  .tab {
-    padding: 10px 14px;
-    font-size: .78rem;
+  // Todo actions always visible on tablet/mobile (no hover)
+  .todo-actions {
+    opacity: 1 !important;
+    gap: 4px;
   }
 
+  .btn-action {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  // Tabs Bar
   .tabs-bar {
-    align-items: flex-end;
-    gap: 8px;
+    align-items: center;
+    gap: 10px;
     flex-wrap: wrap;
   }
 
   .tabs-right {
-    width: 100%;
-    justify-content: flex-end;
     flex-wrap: wrap;
+    gap: 8px;
+  }
+}
+
+// ============================================
+//   MOBILE SPECIFIC (≤ 540px)
+// ============================================
+@media (max-width: 540px) {
+  // ---- Main container ----
+  .main {
+    padding-top: var(--nav-h);
+    min-height: 100vh;
   }
 
-  .todo-actions {
-    opacity: 1;
+  .layout {
+    padding: 12px 10px;
+    gap: 16px;
   }
 
+  .content-header {
+    margin-bottom: 14px;
+
+    h2 {
+      font-size: 1.2rem;
+      letter-spacing: -.02em;
+    }
+
+    .greeting {
+      font-size: .8rem;
+    }
+  }
+
+  // ---- Mobile Toggle Button for Sidebar ----
+  .mobile-sidebar-toggle {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 11px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text-2);
+    font-size: .82rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin-bottom: 14px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    -webkit-tap-highlight-color: transparent;
+
+    .chevron-icon {
+      transition: transform .25s ease;
+    }
+
+    &.active .chevron-icon {
+      transform: rotate(180deg);
+    }
+  }
+
+  // ---- Form Input (Prevent iOS zoom + Touch targets) ----
+  .todo-form {
+    margin-bottom: 18px;
+    gap: 10px;
+
+    input[type="text"]#todo-input {
+      font-size: 16px !important; // Critical: prevents iOS auto-zoom
+      padding: 12px 6px;
+    }
+  }
+
+  .input-group {
+    padding: 4px;
+    border-radius: 12px;
+  }
+
+  #btn-add {
+    min-height: 44px;
+    padding: 10px 18px;
+    font-size: .86rem;
+    border-radius: 9px;
+  }
+
+  // Options row: modern 2-column grid
   .form-options-row {
-    flex-direction: column;
-    gap: 6px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    width: 100%;
   }
 
   .form-option {
     width: 100%;
+
+    // Make project option full width
+    &:last-child {
+      grid-column: 1 / -1;
+    }
   }
 
   .deadline-input,
@@ -92,20 +222,404 @@
   .project-input,
   .form-tags-select {
     width: 100%;
+    min-height: 42px;
+    font-size: 14px; // readable touch size
+    padding: 8px 10px;
+    border-radius: 8px;
+  }
+
+  .form-tags-dropdown {
+    width: 100%;
+    min-width: 220px;
+    max-height: 240px;
+  }
+
+  .form-desc-row {
+    gap: 8px;
+  }
+
+  .desc-input {
+    font-size: 14px;
+    min-height: 42px;
+    padding: 10px 12px;
+    border-radius: 8px;
+  }
+
+  .btn-templates {
+    min-height: 42px;
+    padding: 0 14px;
+    font-size: .8rem;
+    border-radius: 8px;
+  }
+
+  // ---- Search Bar ----
+  .search-bar {
+    padding: 0 10px;
+    margin-bottom: 14px;
+    min-height: 42px;
+    border-radius: 10px;
+  }
+
+  .search-input {
+    font-size: 16px !important; // Prevent iOS zoom
+    padding: 10px 8px;
+  }
+
+  .search-clear {
+    width: 26px;
+    height: 26px;
+  }
+
+  // ---- Tabs Bar: Horizontally Scrollable ----
+  .tabs-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .tab-group {
+    display: flex;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    border-bottom: 1px solid var(--border-lt);
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  .tab {
+    flex: 0 0 auto;
+    padding: 10px 14px;
+    font-size: .82rem;
+    white-space: nowrap;
+  }
+
+  .tabs-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  .sort-btn,
+  .filter-tag-btn,
+  .view-toggle-btn {
+    flex: 0 0 auto;
+    min-height: 38px;
+    padding: 6px 10px;
+    font-size: .78rem;
+    border-radius: 8px;
+  }
+
+  // ---- Todo Items (Touch-Friendly) ----
+  .todo-list {
+    gap: 12px;
+  }
+
+  .day-group {
+    gap: 6px;
+  }
+
+  .day-header {
+    padding: 4px 2px 6px;
+  }
+
+  .day-label {
+    font-size: .84rem;
+  }
+
+  .todo-item {
+    padding: 13px 12px;
+    gap: 12px;
+    border-radius: 12px;
+    align-items: flex-start;
+    -webkit-tap-highlight-color: transparent;
+
+    &:active {
+      transform: scale(0.995);
+    }
+  }
+
+  .todo-checkbox {
+    width: 24px;
+    height: 24px;
+    min-width: 24px;
+    border-radius: 7px;
+    margin-top: 1px;
+  }
+
+  .todo-title {
+    font-size: .92rem;
+    line-height: 1.45;
+  }
+
+  .todo-desc-text {
+    font-size: .8rem;
+    margin-top: 2px;
+  }
+
+  .todo-meta {
+    gap: 10px;
+    margin-top: 4px;
+  }
+
+  .todo-meta-item {
+    font-size: .72rem;
+  }
+
+  .tag-pill {
+    padding: 3px 8px;
+    font-size: .68rem;
+  }
+
+  .todo-actions {
+    margin-top: -2px;
+  }
+
+  .btn-action {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+  }
+
+  // ---- Subtasks Section ----
+  .subtasks-section {
+    margin-top: 8px;
+    gap: 8px;
+  }
+
+  .subtask-item {
+    padding: 6px 4px;
+  }
+
+  .subtask-check {
+    font-size: .82rem;
+
+    input {
+      width: 18px;
+      height: 18px;
+      margin-right: 6px;
+    }
+  }
+
+  .subtask-delete {
+    opacity: 1; // Always show on touch
+    width: 28px;
+    height: 28px;
+  }
+
+  .subtask-add-row {
+    gap: 6px;
+  }
+
+  .subtask-add-input {
+    min-height: 38px;
+    font-size: 14px;
+    padding: 6px 10px;
+    border-radius: 7px;
+  }
+
+  .subtask-add-btn {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    border-radius: 7px;
+  }
+
+  // ---- Bulk Action Bar ----
+  .bulk-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 12px;
+    border-radius: 12px;
+  }
+
+  .bulk-actions {
+    display: flex;
+    gap: 6px;
+    width: 100%;
+
+    .bulk-btn {
+      flex: 1;
+      min-height: 40px;
+      padding: 6px 8px;
+      font-size: .76rem;
+      border-radius: 8px;
+      text-align: center;
+    }
+  }
+
+  // ---- Edit Mode ----
+  .todo-edit-input {
+    font-size: 16px !important;
+    padding: 10px 12px;
+    min-height: 44px;
+    border-radius: 8px;
+  }
+
+  .edit-desc {
+    font-size: 14px;
+    padding: 10px 12px;
+    border-radius: 8px;
+  }
+
+  .edit-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    width: 100%;
+
+    select, input {
+      width: 100%;
+      min-height: 40px;
+    }
+  }
+
+  .edit-actions {
+    display: flex;
+    gap: 8px;
+
+    .btn-save-edit,
+    .btn-cancel-edit {
+      flex: 1;
+      min-height: 42px;
+      font-size: .84rem;
+      border-radius: 8px;
+      text-align: center;
+    }
+  }
+
+  // ---- AI Assistant (Mobile Sheet) ----
+  .ai-fab {
+    bottom: max(16px, env(safe-area-inset-bottom, 16px));
+    right: max(16px, env(safe-area-inset-right, 16px));
+    width: 52px;
+    height: 52px;
+  }
+
+  .ai-panel {
+    position: fixed;
+    left: 8px !important;
+    right: 8px !important;
+    width: auto !important;
+    max-width: none !important;
+    bottom: max(78px, calc(env(safe-area-inset-bottom, 16px) + 62px));
+    max-height: 72vh;
+    border-radius: 16px;
+  }
+
+  .ai-input {
+    font-size: 16px !important; // Prevent iOS zoom
+    padding: 10px 14px;
+  }
+
+  .ai-suggestions {
+    padding: 6px 10px;
+    gap: 4px;
+  }
+
+  .ai-suggestion-chip {
+    padding: 6px 10px;
+    font-size: .74rem;
+  }
+
+  // ---- Undo Toast & Notifications ----
+  .undo-toast {
+    left: 12px;
+    right: 12px;
+    bottom: max(80px, calc(env(safe-area-inset-bottom, 16px) + 64px));
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: .85rem;
+  }
+
+  .notif-banner {
+    left: 10px;
+    right: 10px;
+    border-radius: 12px;
+    padding: 12px;
+    font-size: .84rem;
+  }
+
+  // ---- Modals ----
+  .modal-overlay {
+    padding: 12px;
+    padding-top: max(40px, env(safe-area-inset-top, 40px));
+  }
+
+  .modal {
+    width: 100% !important;
+    max-width: 100% !important;
+    border-radius: 16px;
+    max-height: 85vh;
+  }
+
+  .dash-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  // ---- Sidebar Details ----
+  .tag-add-row {
+    gap: 6px;
+
+    .tag-name-input {
+      font-size: 14px;
+      min-height: 40px;
+    }
+
+    .tag-color-input,
+    .btn-add-tag {
+      width: 40px;
+      height: 40px;
+      min-width: 40px;
+      border-radius: 8px;
+    }
+  }
+
+  .data-actions {
+    display: flex;
+    gap: 8px;
+
+    .btn-data {
+      flex: 1;
+      min-height: 42px;
+      font-size: .82rem;
+      border-radius: 8px;
+      text-align: center;
+    }
   }
 }
 
-@include mobile {
-  .nav-inner {
-    padding: 0 16px;
-  }
-
-  .nav-date {
-    display: none;
-  }
-
+// ============================================
+//   EXTRA SMALL SCREENS (≤ 360px)
+// ============================================
+@media (max-width: 360px) {
   .sidebar-section:first-child {
-    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-columns: 1fr;
+  }
+
+  .form-options-row {
+    grid-template-columns: 1fr;
+  }
+
+  .edit-options {
+    grid-template-columns: 1fr;
+  }
+
+  .dash-grid {
+    grid-template-columns: 1fr;
   }
 
   .stat-card {
@@ -115,23 +629,43 @@
   .stat-num {
     font-size: 1.1rem;
   }
+}
 
-  .content-header h2 {
-    font-size: 1.15rem;
+// ============================================
+//   TOUCH-FRIENDLY MICRO-INTERACTIONS
+// ============================================
+@media (hover: none) and (pointer: coarse) {
+  // Always show hover elements on touch devices
+  .todo-actions,
+  .sidebar-tag-del,
+  .subtask-delete {
+    opacity: 1 !important;
   }
 
-  // AI panel responsive
-  .ai-panel {
-    width: calc(100vw - 16px);
-    right: 8px;
-    bottom: 80px;
-    max-height: 70vh;
+  // Remove sticky hover on cards
+  .todo-item:hover,
+  .stat-card:hover {
+    border-color: var(--border-lt);
+    box-shadow: none;
   }
 
-  .ai-fab {
-    bottom: 16px;
-    right: 16px;
-    width: 50px;
-    height: 50px;
+  // Better touch active feedback
+  button:active,
+  .nav-btn:active,
+  .tab:active {
+    opacity: 0.85;
+  }
+}
+
+// ============================================
+//   SAFE AREA SUPPORT (iOS Notch & Dynamic Island)
+// ============================================
+@supports (padding: env(safe-area-inset-top)) {
+  .navbar {
+    padding-top: env(safe-area-inset-top);
+  }
+
+  .main {
+    padding-bottom: env(safe-area-inset-bottom);
   }
 }

@@ -2187,8 +2187,20 @@ form[aria-busy="true"] [type="submit"] {
 
   .navbar .nav-right #btn-pomodoro,
   .navbar .nav-right #btn-dashboard,
+  .navbar .nav-right #btn-backup,
+  .navbar .nav-right #btn-restore,
   .navbar .nav-right a[title="Cài đặt"] {
     display: none !important;
+  }
+}
+
+@media (max-width: 400px) {
+  .navbar .logo {
+    gap: 0;
+  }
+
+  .navbar .logo span {
+    display: none;
   }
 }
 
@@ -2212,4 +2224,64 @@ form[aria-busy="true"] [type="submit"] {
   padding: 10px 14px;
   position: fixed;
   z-index: 10000;
+}
+
+/* ==================== GLOBAL MOBILE ENHANCEMENTS ==================== */
+@media (max-width: 768px) {
+  /* Prevent iOS Safari auto-zoom on inputs */
+  input[type="text"],
+  input[type="search"],
+  input[type="number"],
+  input[type="email"],
+  input[type="password"],
+  input[type="datetime-local"],
+  input[type="date"],
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  /* Improve tap targets & avoid sticky hover on mobile touch devices */
+  .nav-btn,
+  .btn-action,
+  .modal-close,
+  .tab {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Full responsive modals */
+  .modal,
+  .modal-content,
+  .modal-dialog {
+    width: min(94vw, 560px) !important;
+    max-height: 88vh !important;
+    margin: auto !important;
+  }
+
+  /* Global Toast container mobile positioning */
+  .gu-toast-container {
+    right: 12px !important;
+    left: 12px !important;
+    bottom: max(20px, calc(env(safe-area-inset-bottom, 16px) + 8px)) !important;
+    width: auto !important;
+  }
+
+  /* Mobile scroll containers smooth drag */
+  .ht-table-wrap,
+  .sch-timeline-wrap,
+  .nav-center,
+  .trading-table-wrap {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+  }
+}
+
+@supports (padding-bottom: env(safe-area-inset-bottom)) {
+  body {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  #taskflow-network-status {
+    bottom: max(16px, calc(env(safe-area-inset-bottom) + 8px));
+  }
 }
