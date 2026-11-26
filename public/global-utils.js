@@ -123,6 +123,49 @@
   const RESTORE_API = '/api/dashboard/restore';
   const COLOR_PALETTES = ['midnight', 'forest', 'lagoon', 'terracotta'];
 
+  const NAV_CATEGORIES = [
+    {
+      id: 'productivity',
+      label: 'Năng suất',
+      icon: '📌',
+      items: [
+        { label: 'Công việc', url: '/', icon: '✓', desc: 'Quản lý todo, ưu tiên & deadline' },
+        { label: 'Hôm nay', url: '/today.html', icon: '☀️', desc: 'Việc cần làm trong ngày' },
+        { label: 'Lịch trình', url: '/schedule.html', icon: '📅', desc: 'Thời khóa biểu & nhắc nhở' },
+        { label: 'Dashboard', url: '/dashboard.html', icon: '📊', desc: 'Báo cáo hiệu suất & tiến độ' }
+      ]
+    },
+    {
+      id: 'growth',
+      label: 'Phát triển',
+      icon: '🌱',
+      items: [
+        { label: 'Habit Tracker', url: '/habit.html', icon: '⚡', desc: 'Theo dõi thói quen & streak' },
+        { label: 'Second Brain', url: '/brain.html', icon: '🧠', desc: 'Ghi chú, tài liệu & kiến thức' },
+        { label: 'Nhật ký', url: '/journal.html', icon: '📔', desc: 'Cảm xúc, cân nặng & bài học' }
+      ]
+    },
+    {
+      id: 'finance',
+      label: 'Tài chính',
+      icon: '📈',
+      items: [
+        { label: 'Trading', url: '/trading.html', icon: '📊', desc: 'Nhật ký lệnh, PnL & MT5' },
+        { label: 'Biểu đồ (Chart)', url: '/chart.html', icon: '📉', desc: 'Phân tích kỹ thuật & nến' }
+      ]
+    },
+    {
+      id: 'utilities',
+      label: 'Tiện ích',
+      icon: '⚙️',
+      items: [
+        { label: 'Cài đặt', url: '/settings.html', icon: '⚙️', desc: 'Tùy chỉnh hệ thống & tài khoản' },
+        { label: 'ForumFlash', url: 'https://www.forumflashstudy.com/', external: true, icon: '🌐', desc: 'Diễn đàn học tập mở' },
+        { label: 'English cũ', url: '/english.html', icon: '🇬🇧', desc: 'Ôn tập từ vựng tiếng Anh' }
+      ]
+    }
+  ];
+
   const PAGES = [
     { key: '1', label: 'Dashboard', url: '/dashboard.html', icon: '📊' },
     { key: '2', label: 'Công việc', url: '/', icon: '✓' },
@@ -419,29 +462,164 @@
     setInterval(loadNotifications, 300000); // refresh every 5 min
   }
 
+  function renderGroupedNavbar() {
+    const navCenter = document.querySelector('.nav-center');
+    if (!navCenter || navCenter.dataset.groupedNav) return;
+    navCenter.dataset.groupedNav = 'true';
+
+    const currentPath = window.location.pathname.replace(/\/+$/, '') || '/';
+
+    const html = NAV_CATEGORIES.map(category => {
+      const isCategoryActive = category.items.some(item => {
+        const itemPath = item.url.replace(/\/+$/, '') || '/';
+        return itemPath === currentPath;
+      });
+
+      const activeClass = isCategoryActive ? ' active' : '';
+
+      const itemsHtml = category.items.map(item => {
+        const itemPath = item.url.replace(/\/+$/, '') || '/';
+        const isCurrent = itemPath === currentPath;
+        const currentAttr = isCurrent ? ' aria-current="page"' : '';
+        const currentBadge = isCurrent ? '<span class="nav-item-badge">Đang mở</span>' : '';
+        const external = item.external ? ' target="_blank" rel="noopener noreferrer"' : '';
+
+        return `
+          <a class="nav-group-item${isCurrent ? ' current' : ''}" href="${item.url}"${external}${currentAttr}>
+            <span class="nav-item-icon">${item.icon}</span>
+            <div class="nav-item-text">
+              <div class="nav-item-title-row">
+                <span class="nav-item-title">${escHtml(item.label)}</span>
+                ${currentBadge}
+              </div>
+              <span class="nav-item-desc">${escHtml(item.desc)}</span>
+            </div>
+          </a>
+        `;
+      }).join('');
+
+      return `
+        <div class="nav-group-wrap" data-category="${category.id}">
+          <button type="button" class="nav-group-btn${activeClass}" aria-expanded="false" aria-haspopup="true">
+            <span class="nav-group-icon">${category.icon}</span>
+            <span class="nav-group-label">${escHtml(category.label)}</span>
+            <svg class="nav-group-chevron" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="nav-group-dropdown" hidden>
+            <div class="nav-dropdown-header">
+              <span>${category.icon} ${escHtml(category.label)}</span>
+            </div>
+            <div class="nav-dropdown-list">${itemsHtml}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    navCenter.innerHTML = html;
+
+    // Handle Dropdown open/close
+    const groupWraps = navCenter.querySelectorAll('.nav-group-wrap');
+
+    const closeAll = () => {
+      groupWraps.forEach(w => {
+        const btn = w.querySelector('.nav-group-btn');
+        const dropdown = w.querySelector('.nav-group-dropdown');
+        if (dropdown && !dropdown.hidden) {
+          dropdown.hidden = true;
+          btn.setAttribute('aria-expanded', 'false');
+          btn.classList.remove('open');
+        }
+      });
+    };
+
+    groupWraps.forEach(w => {
+      const btn = w.querySelector('.nav-group-btn');
+      const dropdown = w.querySelector('.nav-group-dropdown');
+
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = !dropdown.hidden;
+        closeAll();
+        if (!isOpen) {
+          dropdown.hidden = false;
+          btn.setAttribute('aria-expanded', 'true');
+          btn.classList.add('open');
+        }
+      });
+
+      // Hover on desktop with slight close buffer
+      let hoverTimeout;
+      w.addEventListener('mouseenter', () => {
+        if (window.innerWidth > 980) {
+          clearTimeout(hoverTimeout);
+          closeAll();
+          dropdown.hidden = false;
+          btn.setAttribute('aria-expanded', 'true');
+          btn.classList.add('open');
+        }
+      });
+
+      w.addEventListener('mouseleave', () => {
+        if (window.innerWidth > 980) {
+          hoverTimeout = setTimeout(() => {
+            dropdown.hidden = true;
+            btn.setAttribute('aria-expanded', 'false');
+            btn.classList.remove('open');
+          }, 120);
+        }
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!navCenter.contains(e.target)) closeAll();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeAll();
+    });
+  }
+
   function injectCompactNavigation() {
     const navRight = document.querySelector('.nav-right');
     if (!navRight || document.getElementById('gu-nav-menu')) return;
 
     const currentPath = window.location.pathname.replace(/\/+$/, '') || '/';
-    const links = PAGES.map(page => {
-      const path = page.url.replace(/\/+$/, '') || '/';
-      const active = path === currentPath ? ' aria-current="page"' : '';
-      const external = page.external ? ' target="_blank" rel="noopener noreferrer"' : '';
-      const icon = page.icon ? `<span class="gu-nav-menu-icon">${page.icon}</span>` : '';
-      return `<a class="gu-nav-menu-link"${active} href="${page.url}"${external}>${icon}<span>${escHtml(page.label)}</span></a>`;
+
+    const categoriesHtml = NAV_CATEGORIES.map(category => {
+      const itemsHtml = category.items.map(item => {
+        const itemPath = item.url.replace(/\/+$/, '') || '/';
+        const isCurrent = itemPath === currentPath;
+        const currentAttr = isCurrent ? ' aria-current="page"' : '';
+        const external = item.external ? ' target="_blank" rel="noopener noreferrer"' : '';
+        return `
+          <a class="gu-nav-menu-link${isCurrent ? ' current' : ''}" href="${item.url}"${external}${currentAttr}>
+            <span class="gu-nav-menu-icon">${item.icon}</span>
+            <div class="gu-nav-menu-info">
+              <span class="gu-nav-menu-name">${escHtml(item.label)}</span>
+              <span class="gu-nav-menu-desc">${escHtml(item.desc)}</span>
+            </div>
+          </a>
+        `;
+      }).join('');
+
+      return `
+        <div class="gu-nav-category-block">
+          <div class="gu-nav-category-title">${category.icon} ${escHtml(category.label)}</div>
+          <div class="gu-nav-category-items">${itemsHtml}</div>
+        </div>
+      `;
     }).join('');
 
     const wrapper = document.createElement('div');
     wrapper.className = 'gu-nav-menu-wrap';
     wrapper.innerHTML = `
-      <button class="nav-btn gu-nav-menu-toggle" id="gu-nav-menu" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="gu-nav-menu-panel" title="Tất cả trang điều hướng">
+      <button class="nav-btn gu-nav-menu-toggle" id="gu-nav-menu" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="gu-nav-menu-panel" title="Tất cả ứng dụng & trang">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
         <span class="gu-nav-menu-label">Mục</span>
       </button>
       <div class="gu-nav-menu-panel" id="gu-nav-menu-panel" role="menu" hidden>
-        <div class="gu-nav-menu-header">Tất cả trang</div>
-        <div class="gu-nav-menu-grid">${links}</div>
+        <div class="gu-nav-menu-header">Danh mục điều hướng</div>
+        <div class="gu-nav-menu-categories">${categoriesHtml}</div>
       </div>
     `;
     navRight.prepend(wrapper);
@@ -470,71 +648,6 @@
         toggle.focus();
       }
     });
-  }
-
-  function initNavScrollControls() {
-    const navCenter = document.querySelector('.nav-center');
-    if (!navCenter || navCenter.dataset.scrollInit) return;
-    navCenter.dataset.scrollInit = 'true';
-
-    // Enable horizontal scrolling with vertical mouse wheel
-    navCenter.addEventListener('wheel', (e) => {
-      if (e.deltaY !== 0) {
-        const maxScroll = navCenter.scrollWidth - navCenter.clientWidth;
-        if (maxScroll > 2) {
-          e.preventDefault();
-          navCenter.scrollBy({ left: e.deltaY * 1.5, behavior: 'smooth' });
-        }
-      }
-    }, { passive: false });
-
-    // Wrap navCenter to add sleek scroll arrows
-    const parent = navCenter.parentElement;
-    if (parent && !parent.classList.contains('nav-center-wrapper')) {
-      const wrapper = document.createElement('div');
-      wrapper.className = 'nav-center-wrapper';
-      navCenter.parentNode.insertBefore(wrapper, navCenter);
-      wrapper.appendChild(navCenter);
-
-      const prevBtn = document.createElement('button');
-      prevBtn.className = 'nav-scroll-arrow nav-scroll-prev';
-      prevBtn.type = 'button';
-      prevBtn.title = 'Cuộn sang trái';
-      prevBtn.setAttribute('aria-label', 'Cuộn sang trái');
-      prevBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>';
-
-      const nextBtn = document.createElement('button');
-      nextBtn.className = 'nav-scroll-arrow nav-scroll-next';
-      nextBtn.type = 'button';
-      nextBtn.title = 'Cuộn sang phải';
-      nextBtn.setAttribute('aria-label', 'Cuộn sang phải');
-      nextBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>';
-
-      wrapper.prepend(prevBtn);
-      wrapper.appendChild(nextBtn);
-
-      prevBtn.addEventListener('click', () => {
-        navCenter.scrollBy({ left: -240, behavior: 'smooth' });
-      });
-
-      nextBtn.addEventListener('click', () => {
-        navCenter.scrollBy({ left: 240, behavior: 'smooth' });
-      });
-
-      const checkOverflow = () => {
-        const maxScroll = navCenter.scrollWidth - navCenter.clientWidth;
-        const hasOverflow = maxScroll > 4;
-        wrapper.classList.toggle('has-overflow', hasOverflow);
-        const sl = navCenter.scrollLeft;
-        wrapper.classList.toggle('can-scroll-left', sl > 4);
-        wrapper.classList.toggle('can-scroll-right', sl < maxScroll - 4);
-      };
-
-      navCenter.addEventListener('scroll', checkOverflow, { passive: true });
-      window.addEventListener('resize', checkOverflow, { passive: true });
-      setTimeout(checkOverflow, 150);
-      setTimeout(checkOverflow, 600);
-    }
   }
 
   async function injectAccountControls() {
@@ -1073,8 +1186,8 @@
       });
     }
     startNavDateTimeClock();
+    renderGroupedNavbar();
     injectCompactNavigation();
-    initNavScrollControls();
     injectUI();
     installToastAlerts();
     bindDesktopUpdateNotifications();
