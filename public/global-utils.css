@@ -1836,10 +1836,22 @@ input:disabled {
   padding: 0 4px;
 }
 
+@media (min-width: 1200px) {
+  .navbar .nav-center {
+    justify-content: center;
+  }
+}
+
 .nav-group-wrap {
   position: relative;
   display: flex;
   align-items: center;
+}
+
+@media (min-width: 981px) {
+  .navbar .nav-center {
+    overflow: visible;
+  }
 }
 
 .nav-group-btn {
@@ -2364,6 +2376,15 @@ form[aria-busy="true"] [type="submit"] {
     --ui-control-height: 42px;
   }
 
+  .navbar .nav-inner {
+    gap: 6px;
+    padding: 8px 12px;
+  }
+
+  .navbar .nav-right {
+    flex-shrink: 0;
+  }
+
   .gu-nav-menu-toggle {
     padding-inline: 9px;
   }
@@ -2373,6 +2394,10 @@ form[aria-busy="true"] [type="submit"] {
     right: 10px;
     top: 62px;
     width: min(280px, calc(100vw - 20px));
+    max-width: calc(100vw - 20px);
+    max-height: calc(100vh - 72px);
+    max-height: calc(100dvh - 72px);
+    box-sizing: border-box;
   }
 
   .todo-item {
@@ -2466,12 +2491,55 @@ form[aria-busy="true"] [type="submit"] {
 }
 
 @media (max-width: 400px) {
+  .navbar .nav-inner {
+    gap: 5px;
+    padding-inline: 10px;
+  }
+
+  .navbar .logo {
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .navbar .logo span {
+    font-size: 0.88rem;
+  }
+
+  .navbar .nav-right {
+    gap: 4px;
+  }
+
+  .navbar .gu-nav-menu-label {
+    display: none;
+  }
+
+  .navbar .gu-nav-menu-toggle {
+    gap: 0;
+  }
+
+  .navbar .taskflow-account {
+    margin-left: 0;
+  }
+
+  .navbar .taskflow-account-login,
+  .navbar .taskflow-account-toggle {
+    padding: 6px 8px;
+  }
+}
+
+@media (max-width: 360px) {
   .navbar .logo {
     gap: 0;
   }
 
   .navbar .logo span {
-    display: none;
+    clip: rect(0, 0, 0, 0);
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    position: absolute;
+    white-space: nowrap;
+    width: 1px;
   }
 }
 

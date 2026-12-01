@@ -519,6 +519,7 @@
 
     // Handle Dropdown open/close
     const groupWraps = navCenter.querySelectorAll('.nav-group-wrap');
+    let pinnedWrap = null;
 
     const closeAll = () => {
       groupWraps.forEach(w => {
@@ -532,36 +533,43 @@
       });
     };
 
+    const openGroup = w => {
+      closeAll();
+      const btn = w.querySelector('.nav-group-btn');
+      const dropdown = w.querySelector('.nav-group-dropdown');
+      dropdown.hidden = false;
+      btn.setAttribute('aria-expanded', 'true');
+      btn.classList.add('open');
+    };
+
     groupWraps.forEach(w => {
       const btn = w.querySelector('.nav-group-btn');
       const dropdown = w.querySelector('.nav-group-dropdown');
 
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
-        const isOpen = !dropdown.hidden;
-        closeAll();
-        if (!isOpen) {
-          dropdown.hidden = false;
-          btn.setAttribute('aria-expanded', 'true');
-          btn.classList.add('open');
+        if (pinnedWrap === w) {
+          pinnedWrap = null;
+          closeAll();
+        } else {
+          pinnedWrap = w;
+          openGroup(w);
         }
       });
 
       // Hover on desktop with slight close buffer
       let hoverTimeout;
       w.addEventListener('mouseenter', () => {
-        if (window.innerWidth > 980) {
+        if (window.innerWidth > 980 && !pinnedWrap) {
           clearTimeout(hoverTimeout);
-          closeAll();
-          dropdown.hidden = false;
-          btn.setAttribute('aria-expanded', 'true');
-          btn.classList.add('open');
+          openGroup(w);
         }
       });
 
       w.addEventListener('mouseleave', () => {
         if (window.innerWidth > 980) {
           hoverTimeout = setTimeout(() => {
+            if (pinnedWrap === w) return;
             dropdown.hidden = true;
             btn.setAttribute('aria-expanded', 'false');
             btn.classList.remove('open');
@@ -571,11 +579,17 @@
     });
 
     document.addEventListener('click', (e) => {
-      if (!navCenter.contains(e.target)) closeAll();
+      if (!navCenter.contains(e.target)) {
+        pinnedWrap = null;
+        closeAll();
+      }
     });
 
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeAll();
+      if (e.key === 'Escape') {
+        pinnedWrap = null;
+        closeAll();
+      }
     });
   }
 
