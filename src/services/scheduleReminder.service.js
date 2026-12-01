@@ -3,6 +3,7 @@ const nodemailer = require('nodemailer');
 const { Schedule, Todo } = require('../config/database');
 
 const TIME_ZONE = process.env.SCHEDULE_TIMEZONE || 'Asia/Ho_Chi_Minh';
+const SAME_DAY_MINUTES = 24 * 60;
 const EMAIL_TO = process.env.EMAIL_TO || 'ntuananh201205@gmail.com';
 const DAY_BY_ENGLISH = {
   Mon: 'Thứ 2',
@@ -90,18 +91,21 @@ function getDueDeadline(deadline, now = new Date()) {
   if (!deadline) return null;
   const deadlineText = String(deadline);
   const localMatch = deadlineText.match(/^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})/);
+  const currentDate = getCurrentScheduleTime(now).date;
   let difference;
 
   if (localMatch && !/(Z|[+-]\d{2}:?\d{2})$/i.test(deadlineText)) {
+    if (localMatch[1] !== currentDate) return null;
     const deadlineWallClock = `${localMatch[1]}T${localMatch[2]}:${localMatch[3]}`;
     difference = Date.parse(`${getCurrentWallClock(now)}:00Z`) - Date.parse(`${deadlineWallClock}:00Z`);
   } else {
     const timestamp = new Date(deadlineText).getTime();
     if (!Number.isFinite(timestamp)) return null;
+    if (getCurrentScheduleTime(new Date(timestamp)).date !== currentDate) return null;
     difference = now.getTime() - timestamp;
   }
 
-  return difference >= 0 && difference <= 15 * 60 * 1000 ? difference : null;
+  return difference >= 0 ? difference : null;
 }
 
 async function checkDueTodoDeadlines(now = new Date()) {
@@ -131,7 +135,7 @@ function isDueScheduleItem(item, currentTime) {
   const scheduledMinutes = Number(scheduledTime[1]) * 60 + Number(scheduledTime[2]);
   const currentMinutes = Number(currentTime.time.slice(0, 2)) * 60 + Number(currentTime.time.slice(3));
   const minutesLate = currentMinutes - scheduledMinutes;
-  return minutesLate >= 0 && minutesLate <= 15;
+  return minutesLate >= 0 && minutesLate < SAME_DAY_MINUTES;
 }
 
 function getMultiDayDate(day, now) {
@@ -182,8 +186,7 @@ async function checkDueScheduleItems(nowDate = new Date()) {
   }
   for (const entry of scheduledItems) {
     const { item, date, day, source } = entry;
-    const type = String(item.type || 'task').split('|')[0].trim();
-    if (type !== 'task' || !isDueScheduleItem(item, now)) continue;
+    if (!isDueScheduleItem(item, now)) continue;
     const stableId = item._wid || `${item.time || ''}|${item.title || ''}`;
     const occurrenceKey = getOccurrenceKey(date, source, stableId);
     if (sentOccurrences[occurrenceKey]) continue;

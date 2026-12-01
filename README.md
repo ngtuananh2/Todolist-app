@@ -32,7 +32,7 @@ Gói Free có thể tạm dừng khi không có truy cập, nên lần mở đ�
 
 ## Email nhắc lịch
 
-Email nhắc được gửi tới `EMAIL_TO` cho deadline của Todo và mục loại `task` trong lịch một ngày, nhiều ngày hoặc thời khóa biểu tuần. Worker kiểm tra mỗi 15 giây và chỉ nhắc một lần cho mỗi deadline/lần xuất hiện lịch; server cần đang chạy khi đến giờ (có tối đa 15 phút trễ để khôi phục sau gián đoạn). Với Gmail, bật xác minh 2 bước và tạo App Password; không dùng mật khẩu đăng nhập Gmail thông thường. Điền cấu hình `SMTP_*` trong file `.env` dựa trên `.env.example`, sau đó khởi động lại ứng dụng. Email chỉ được gửi sau khi SMTP được cấu hình hợp lệ.
+Email nhắc được gửi tới `EMAIL_TO` cho deadline Todo và mọi loại hoạt động trong lịch một ngày, nhiều ngày hoặc thời khóa biểu tuần. Worker kiểm tra mỗi 15 giây, chỉ gửi một lần cho mỗi deadline/lần xuất hiện lịch và gửi bù nếu server hoạt động lại trong cùng ngày theo `SCHEDULE_TIMEZONE`; nhắc thuộc ngày trước sẽ bị bỏ qua. Với Gmail, bật xác minh 2 bước và tạo App Password; không dùng mật khẩu đăng nhập Gmail thông thường. Điền cấu hình `SMTP_*` trong file `.env` dựa trên `.env.example`, sau đó khởi động lại ứng dụng. Email chỉ được gửi sau khi SMTP được cấu hình hợp lệ.
 
 ## Sao lưu và khôi phục
 
