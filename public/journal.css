@@ -607,6 +607,74 @@
   overflow: visible;
 }
 
+.meal-chart-bar {
+  cursor: pointer;
+  outline: none;
+}
+
+.meal-chart-bar-visible {
+  transition: opacity .16s ease, stroke .16s ease;
+}
+
+.meal-chart-bar[aria-pressed="true"] .meal-chart-bar-visible {
+  opacity: 1;
+  stroke: var(--text);
+  stroke-width: 1.5;
+}
+
+.meal-chart-bar:focus-visible .meal-chart-bar-visible {
+  stroke: var(--text);
+  stroke-width: 2;
+}
+
+.meal-chart-details {
+  display: grid;
+  gap: 8px;
+  margin: 0 12px 12px 48px;
+  padding: 11px 13px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 5%, var(--surface));
+  color: var(--text-2);
+  font-size: .76rem;
+}
+
+.meal-chart-details[hidden] {
+  display: none;
+}
+
+.meal-chart-details-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.meal-chart-details-heading strong,
+.meal-chart-details-heading b {
+  color: var(--text);
+}
+
+.meal-chart-details ul {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.meal-chart-details li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.meal-chart-details li strong {
+  flex: none;
+  color: var(--text);
+}
+
 .meal-chart-note {
   margin: 0;
   padding-top: 9px;
@@ -1027,6 +1095,9 @@
   }
   .meal-chart {
     height: 160px;
+  }
+  .meal-chart-details {
+    margin-left: 38px;
   }
   .weight-feature,
   .weight-form,

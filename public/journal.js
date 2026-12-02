@@ -9,6 +9,7 @@
   let editingMemoryId = null;
   let editingMealId = null;
   let editingWishlistId = null;
+  let selectedMealChartDate = null;
 
   function getLocalDate(date = new Date()) {
     return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
@@ -258,11 +259,16 @@
       const wrap = $('meal-chart-wrap');
       const svg = $('meal-chart');
       const empty = $('meal-chart-empty');
+      const details = $('meal-chart-details');
       svg.replaceChildren();
+      details.hidden = true;
       wrap.classList.toggle('has-data', meals.length > 0);
       empty.textContent = 'Ghi lại bữa ăn để xem lượng calo theo ngày.';
       svg.setAttribute('aria-label', `Biểu đồ calo tháng ${selectedMonth}`);
-      if (!meals.length) return;
+      if (!meals.length) {
+        selectedMealChartDate = null;
+        return;
+      }
 
       const width = 720;
       const height = 210;
@@ -282,6 +288,33 @@
         const element = document.createElementNS('http://www.w3.org/2000/svg', name);
         Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, String(value)));
         return element;
+      };
+      const showDayDetails = (date, dayMeals, value) => {
+        selectedMealChartDate = date;
+        $('meal-chart-details-date').textContent = formatDate(date, {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric'
+        });
+        $('meal-chart-details-calories').textContent = formatCalories(value);
+        $('meal-chart-details-count').textContent = `${dayMeals.length} bữa`;
+
+        const list = $('meal-chart-details-list');
+        list.replaceChildren();
+        [...dayMeals].sort((a, b) => a.mealTime.localeCompare(b.mealTime)).forEach(meal => {
+          const item = document.createElement('li');
+          const description = document.createElement('span');
+          description.textContent = `${meal.mealTime || '--:--'} · ${meal.title}`;
+          const calories = document.createElement('strong');
+          calories.textContent = `${formatCalories(Number(meal.calories || 0))} kcal`;
+          item.append(description, calories);
+          list.append(item);
+        });
+        details.hidden = false;
+        svg.querySelectorAll('.meal-chart-bar').forEach(bar => {
+          bar.setAttribute('aria-pressed', String(bar.getAttribute('data-date') === date));
+        });
       };
 
       for (let index = 0; index <= 2; index += 1) {
@@ -309,8 +342,27 @@
       totals.forEach((value, date) => {
         const day = Number(date.slice(-2));
         const barHeight = value / chartMaximum * plotHeight;
+        const x = inset.left + (day - 1) * slotWidth;
+        const group = createSvgElement('g', {
+          class: 'meal-chart-bar',
+          role: 'button',
+          tabindex: 0,
+          'aria-pressed': 'false',
+          'aria-label': `${formatDate(date, { day: 'numeric', month: 'long' })}: ${formatCalories(value)} kcal`,
+          'data-date': date
+        });
+        const hitArea = createSvgElement('rect', {
+          class: 'meal-chart-bar-hit',
+          x,
+          y: inset.top,
+          width: slotWidth,
+          height: plotHeight,
+          fill: 'transparent',
+          'pointer-events': 'all'
+        });
         const bar = createSvgElement('rect', {
-          x: inset.left + (day - 1) * slotWidth + slotWidth * .19,
+          class: 'meal-chart-bar-visible',
+          x: x + slotWidth * .19,
           y: inset.top + plotHeight - barHeight,
           width: Math.max(3, slotWidth * .62),
           height: Math.max(barHeight, 1),
@@ -320,8 +372,20 @@
         });
         const title = createSvgElement('title');
         title.textContent = `${formatDate(date, { day: 'numeric', month: 'long' })}: ${formatCalories(value)} kcal`;
-        bar.append(title);
-        svg.append(bar);
+        group.append(hitArea, bar, title);
+        const activate = () => showDayDetails(
+          date,
+          meals.filter(meal => meal.date === date),
+          value
+        );
+        group.addEventListener('click', activate);
+        group.addEventListener('keydown', event => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            activate();
+          }
+        });
+        svg.append(group);
       });
 
       const ticks = [...new Set([1, Math.ceil(daysInMonth / 2), daysInMonth])];
@@ -336,6 +400,16 @@
         label.textContent = String(day);
         svg.append(label);
       });
+
+      if (selectedMealChartDate && totals.has(selectedMealChartDate)) {
+        showDayDetails(
+          selectedMealChartDate,
+          meals.filter(meal => meal.date === selectedMealChartDate),
+          totals.get(selectedMealChartDate)
+        );
+      } else {
+        selectedMealChartDate = null;
+      }
     }
 
     function renderMeals() {

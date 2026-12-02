@@ -220,7 +220,14 @@
           </div>
           <div class="meal-chart-wrap" id="meal-chart-wrap">
             <div class="journal-empty-chart" id="meal-chart-empty">Ghi lại bữa ăn để xem lượng calo theo ngày.</div>
-            <svg class="meal-chart" id="meal-chart" viewBox="0 0 720 210" role="img" aria-label="Biểu đồ calo các bữa ăn trong tháng"></svg>
+            <svg class="meal-chart" id="meal-chart" viewBox="0 0 720 210" role="group" aria-label="Biểu đồ calo các bữa ăn trong tháng"></svg>
+            <div class="meal-chart-details" id="meal-chart-details" role="status" aria-live="polite" hidden>
+              <div class="meal-chart-details-heading">
+                <strong id="meal-chart-details-date"></strong>
+                <span><b id="meal-chart-details-calories"></b> kcal · <span id="meal-chart-details-count"></span></span>
+              </div>
+              <ul id="meal-chart-details-list"></ul>
+            </div>
           </div>
           <p class="meal-chart-note">Calo là ước tính tham khảo, có thể thay đổi theo khẩu phần và cách chế biến.</p>
         </article>
