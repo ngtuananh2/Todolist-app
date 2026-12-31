@@ -1189,6 +1189,69 @@
     return div.innerHTML;
   }
 
+  // ==================== WATER REMINDERS ====================
+  const WATER_SETTINGS_KEY = 'taskflow_settings';
+  let waterReminderTimer = null;
+  let waterReminderNextAt = 0;
+
+  function getWaterSettings() {
+    try {
+      const settings = JSON.parse(localStorage.getItem(WATER_SETTINGS_KEY) || '{}');
+      return {
+        enabled: settings.notifWater === true,
+        interval: Math.min(240, Math.max(15, Math.round(Number(settings.waterInterval) || 60)))
+      };
+    } catch {
+      return { enabled: false, interval: 60 };
+    }
+  }
+
+  function showWaterReminder() {
+    const message = 'Đã đến lúc uống một cốc nước 💧';
+    guToast(message, 'info', 6000);
+    if ('Notification' in window && Notification.permission === 'granted') {
+      new Notification('💧 Nhắc uống nước — TaskFlow', {
+        body: 'Hãy uống một cốc nước để giữ cơ thể tỉnh táo và khỏe mạnh.',
+        icon: '/assets/icon.png',
+        tag: 'taskflow-water-reminder'
+      });
+    }
+  }
+
+  function scheduleWaterReminder() {
+    if (waterReminderTimer) clearTimeout(waterReminderTimer);
+    waterReminderTimer = null;
+    const settings = getWaterSettings();
+    if (!settings.enabled) {
+      waterReminderNextAt = 0;
+      return;
+    }
+
+    const now = Date.now();
+    if (!waterReminderNextAt || waterReminderNextAt <= now) {
+      waterReminderNextAt = now + settings.interval * 60 * 1000;
+    }
+    waterReminderTimer = setTimeout(() => {
+      showWaterReminder();
+      waterReminderNextAt = Date.now() + getWaterSettings().interval * 60 * 1000;
+      scheduleWaterReminder();
+    }, Math.max(1000, waterReminderNextAt - now));
+  }
+
+  function initWaterReminders() {
+    window.addEventListener('taskflow:water-settings-changed', () => {
+      waterReminderNextAt = 0;
+      scheduleWaterReminder();
+    });
+    window.addEventListener('storage', event => {
+      if (event.key === WATER_SETTINGS_KEY) {
+        waterReminderNextAt = 0;
+        scheduleWaterReminder();
+      }
+    });
+    scheduleWaterReminder();
+  }
+
   // ===== Init =====
   function initGlobalUtils() {
     initTheme();
@@ -1206,6 +1269,7 @@
     installToastAlerts();
     bindDesktopUpdateNotifications();
     bindGlobalEvents();
+    initWaterReminders();
   }
 
   // Auto-init when DOM ready

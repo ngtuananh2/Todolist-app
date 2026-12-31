@@ -16,6 +16,8 @@
     notifVocab: true,
     notifHabit: true,
     notifSchedule: true,
+    notifWater: false,
+    waterInterval: 60,
     launchOnStartup: false
   };
 
@@ -203,10 +205,14 @@
     const notifVocab = document.getElementById('setting-notif-vocab');
     const notifHabit = document.getElementById('setting-notif-habit');
     const notifSchedule = document.getElementById('setting-notif-schedule');
+    const notifWater = document.getElementById('setting-notif-water');
+    const waterInterval = document.getElementById('setting-water-interval');
     if (notifDeadline) notifDeadline.checked = settings.notifDeadline !== false;
     if (notifVocab) notifVocab.checked = settings.notifVocab !== false;
     if (notifHabit) notifHabit.checked = settings.notifHabit !== false;
     if (notifSchedule) notifSchedule.checked = settings.notifSchedule === true;
+    if (notifWater) notifWater.checked = settings.notifWater === true;
+    if (waterInterval) waterInterval.value = settings.waterInterval || 60;
 
     // Notification permission button
     updateNotifPermBtn();
@@ -252,7 +258,7 @@
       available: `Có phiên bản ${status.version}. Đang tải về...`,
       downloading: `Đang tải bản cập nhật... ${status.percent}%`,
       downloaded: `Đã tải phiên bản ${status.version}. Khởi động lại để cài đặt.`,
-      current: `Bạn đang dùng phiên bản mới nhất (${status.version}).`,
+      current: `Không có bản cập nhật mới hơn. Phiên bản được GitHub cung cấp: ${status.version}.`,
       error: 'Không thể kiểm tra hoặc tải cập nhật. Vui lòng thử lại.'
     };
     statusEl.textContent = messages[status.status] || messages.idle;
@@ -437,6 +443,24 @@
       saveReminderState(reminder);
 
       showToast(this.checked ? 'Bật nhắc lịch trình thông minh' : 'Tắt nhắc lịch trình thông minh');
+    });
+
+    document.getElementById('setting-notif-water')?.addEventListener('change', async function () {
+      const enabled = this.checked;
+      updateSettings({ notifWater: enabled });
+      if (enabled && getNotifPermission() === 'default') {
+        try { await Notification.requestPermission(); } catch { /* permission remains unavailable */ }
+      }
+      window.dispatchEvent(new CustomEvent('taskflow:water-settings-changed'));
+      showToast(enabled ? 'Đã bật nhắc uống nước' : 'Đã tắt nhắc uống nước', enabled ? 'success' : 'info');
+    });
+
+    document.getElementById('setting-water-interval')?.addEventListener('change', function () {
+      const value = Math.min(240, Math.max(15, Math.round(Number(this.value) || 60)));
+      this.value = value;
+      updateSettings({ waterInterval: value });
+      window.dispatchEvent(new CustomEvent('taskflow:water-settings-changed'));
+      showToast(`Đã đặt nhắc uống nước mỗi ${value} phút`);
     });
 
     // Notification permission
